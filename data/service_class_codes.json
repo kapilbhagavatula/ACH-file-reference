@@ -1,0 +1,22 @@
+{
+ "schema": "ach-file-intelligence/service-class-codes@1",
+ "knowledge_version": "1.0.0",
+ "generated": "2026-11-26",
+ "codes": [
+  {
+   "code": "200",
+   "meaning": "Mixed debits and credits",
+   "authority": "PUB"
+  },
+  {
+   "code": "220",
+   "meaning": "Credits only",
+   "authority": "PUB"
+  },
+  {
+   "code": "225",
+   "meaning": "Debits only",
+   "authority": "PUB"
+  }
+ ]
+}

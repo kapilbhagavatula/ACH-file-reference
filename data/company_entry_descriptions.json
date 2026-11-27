@@ -1,0 +1,54 @@
+{
+ "schema": "ach-file-intelligence/company-entry-descriptions@1",
+ "knowledge_version": "1.0.0",
+ "generated": "2026-11-26",
+ "descriptions": [
+  {
+   "value": "PAYROLL",
+   "when": "PPD credits for wages, salaries and similar compensation (tips, bonuses, commissions, payroll allotments e.g. HSA/IRA); leftmost 7 characters, last 3 optional",
+   "effective": "2026-03-20",
+   "not_for": "Pensions, expense reimbursements, tax refunds, dividends, vendor payments",
+   "authority": "PUB",
+   "source": "S03"
+  },
+  {
+   "value": "PURCHASE",
+   "when": "Consumer debits (usually WEB) for online purchases of physical goods, incl. recurring goods first authorized online and BNPL installments",
+   "effective": "2026-03-20",
+   "not_for": "Services, rent, utilities, insurance, memberships",
+   "authority": "PUB",
+   "source": "S03"
+  },
+  {
+   "value": "ACCTVERIFY",
+   "when": "Batches of Micro-Entries for account validation",
+   "authority": "PUB",
+   "source": "S04"
+  },
+  {
+   "value": "REVERSAL",
+   "when": "Batches of reversing entries",
+   "authority": "PUB",
+   "source": "S05"
+  },
+  {
+   "value": "HCCLAIMPMT",
+   "when": "CCD Health Care EFT Transactions",
+   "authority": "PUB",
+   "source": "S05"
+  },
+  {
+   "value": "AUTOENROLL",
+   "when": "ENR automated enrollment batches",
+   "authority": "PUB",
+   "source": "S05"
+  },
+  {
+   "value": "RETURN FEE / RETRY PYMT",
+   "when": "Return-fee entries / reinitiated entries",
+   "authority": "RULES",
+   "source": "S08",
+   "note": "Not verified in public sources used"
+  }
+ ]
+}

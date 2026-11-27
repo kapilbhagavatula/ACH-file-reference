@@ -1,0 +1,112 @@
+{
+ "schema": "ach-file-intelligence/batching-rules@1",
+ "knowledge_version": "1.0.0",
+ "generated": "2026-11-26",
+ "rules": [
+  {
+   "id": "BAT-001",
+   "title": "Batch key",
+   "rule": "Entries may share a batch only when SEC code, Effective Entry Date, Company Identification and Company Entry Description are all the same; any difference starts a new batch.",
+   "authority": "PUB",
+   "source": "S01"
+  },
+  {
+   "id": "BAT-002",
+   "title": "One SEC code per batch",
+   "rule": "A batch carries exactly one SEC code (Batch Header 51–53).",
+   "authority": "PUB",
+   "source": "S02"
+  },
+  {
+   "id": "BAT-003",
+   "title": "Service Class Code",
+   "rule": "220 batches contain only credit-side transaction codes; 225 only debit-side; 200 may mix.",
+   "authority": "PUB",
+   "source": "S01"
+  },
+  {
+   "id": "BAT-004",
+   "title": "Mixed entries",
+   "rule": "Debits and credits for the same batch key may share one 200 batch, or be split into 220 and 225 batches; which is preferred is an ODFI/institution choice.",
+   "authority": "REC",
+   "source": ""
+  },
+  {
+   "id": "BAT-005",
+   "title": "Multiple originators",
+   "rule": "Each Originator (Company Identification) gets its own batches; one file can contain batches from many Originators.",
+   "authority": "PUB",
+   "source": "S01"
+  },
+  {
+   "id": "BAT-006",
+   "title": "Batch numbering",
+   "rule": "Batch Number ascends within the file and is repeated in the Batch Control.",
+   "authority": "PUB",
+   "source": "S02"
+  },
+  {
+   "id": "BAT-007",
+   "title": "Header/control match",
+   "rule": "Batch Control repeats Service Class Code, Company Identification, Originating DFI Identification and Batch Number from its header.",
+   "authority": "PUB",
+   "source": "S02"
+  },
+  {
+   "id": "BAT-008",
+   "title": "Batch counts and totals",
+   "rule": "Batch Control Entry/Addenda Count = type 6 + type 7 records; Entry Hash = Σ RDFI IDs (4–11) mod 10^10; debit and credit totals in cents by transaction-code side.",
+   "authority": "PUB",
+   "source": "S02"
+  },
+  {
+   "id": "BAT-009",
+   "title": "File totals",
+   "rule": "File Control: batch count, block count (all lines ÷ 10), entry/addenda count, hash = Σ batch hashes mod 10^10, debit and credit totals.",
+   "authority": "PUB",
+   "source": "S02"
+  },
+  {
+   "id": "BAT-010",
+   "title": "Trace numbers",
+   "rule": "Trace = ODFI 8-digit ID (Batch Header 80–87) + 7-digit sequence; unique and ascending within the batch. Continuing the sequence across batches and the day is common practice (REC); exact uniqueness scope is OPEN Q7.",
+   "authority": "PUB",
+   "source": "S02"
+  },
+  {
+   "id": "BAT-011",
+   "title": "Blocking",
+   "rule": "Total records (incl. File Header and File Control) padded with all-9 records after the File Control to a multiple of 10.",
+   "authority": "PUB",
+   "source": "S01"
+  },
+  {
+   "id": "BAT-012",
+   "title": "Same Day ACH",
+   "rule": "Effective Entry Date of today, submitted before the ODFI's same-day cutoff, makes entries Same Day; $1,000,000 per-entry limit; IAT not eligible.",
+   "authority": "PUB",
+   "source": "S01"
+  },
+  {
+   "id": "BAT-013",
+   "title": "Balanced files",
+   "rule": "A balanced file includes the offsetting entry to the Originator's own account so debits equal credits; unbalanced files leave the offset to the ODFI. ODFI decides which it accepts.",
+   "authority": "REC",
+   "source": ""
+  },
+  {
+   "id": "BAT-014",
+   "title": "Returns batching",
+   "rule": "A return batch copies the original batch header (Company Name, Company ID, SEC code, description); returns from the same original batch may share one return batch; never mixed with forward entries.",
+   "authority": "REC",
+   "source": ""
+  },
+  {
+   "id": "BAT-015",
+   "title": "Addenda placement",
+   "rule": "An addenda immediately follows its entry, belongs to that entry only, and repeats the entry trace sequence in 88–94.",
+   "authority": "PUB",
+   "source": "S02"
+  }
+ ]
+}

@@ -1,0 +1,2798 @@
+{
+ "schema": "ach-file-intelligence/record-layouts@1",
+ "knowledge_version": "1.0.0",
+ "generated": "2026-11-26",
+ "records": [
+  {
+   "id": "FH",
+   "record_type_code": "1",
+   "title": "File Header",
+   "applies_to": [
+    "ALL"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S01",
+    "S02"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "FH-01",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 1.",
+     "permitted_values": [
+      "1"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-02",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 2,
+     "name": "Priority Code",
+     "start": 2,
+     "end": 3,
+     "length": 2,
+     "positions": "2–3",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 01.",
+     "permitted_values": [
+      "01"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-03",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 3,
+     "name": "Immediate Destination",
+     "start": 4,
+     "end": 13,
+     "length": 10,
+     "positions": "4–13",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Blank + 9-digit routing number of the file's receiver (your ODFI, or the Fed/ACH Operator).",
+     "format": "Space + 9-digit routing number (b TTTTAAAAC)",
+     "example": " 123456780",
+     "dependencies": [
+      "Routing number of the file receiver; FedACH value comes from each bank's FedACH setup"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-04",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 4,
+     "name": "Immediate Origin",
+     "start": 14,
+     "end": 23,
+     "length": 10,
+     "positions": "14–23",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Blank + sender's routing number; many ODFIs ask companies for their 10-character Company ID.",
+     "format": "Space + 9-digit routing number, or a 10-character ID agreed with the ODFI",
+     "example": " 123456780",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-05",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 5,
+     "name": "File Creation Date",
+     "start": 24,
+     "end": 29,
+     "length": 6,
+     "positions": "24–29",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "YYMMDD.",
+     "format": "YYMMDD",
+     "example": "261125",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-06",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 6,
+     "name": "File Creation Time",
+     "start": 30,
+     "end": 33,
+     "length": 4,
+     "positions": "30–33",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Optional",
+     "description": "HHMM, optional.",
+     "format": "HHMM (24-hour)",
+     "example": "2015",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-07",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 7,
+     "name": "File ID Modifier",
+     "start": 34,
+     "end": 34,
+     "length": 1,
+     "positions": "34",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "A–Z, 0–9: separates same-day files from the same origin to the same destination.",
+     "permitted_values": [
+      "A–Z",
+      "0–9"
+     ],
+     "example": "A",
+     "dependencies": [
+      "Must differ for each file with the same origin, destination and creation date"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-08",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 8,
+     "name": "Record Size",
+     "start": 35,
+     "end": 37,
+     "length": 3,
+     "positions": "35–37",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 094.",
+     "permitted_values": [
+      "094"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-09",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 9,
+     "name": "Blocking Factor",
+     "start": 38,
+     "end": 39,
+     "length": 2,
+     "positions": "38–39",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 10.",
+     "permitted_values": [
+      "10"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-10",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 10,
+     "name": "Format Code",
+     "start": 40,
+     "end": 40,
+     "length": 1,
+     "positions": "40",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 1.",
+     "permitted_values": [
+      "1"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-11",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 11,
+     "name": "Immediate Destination Name",
+     "start": 41,
+     "end": 63,
+     "length": 23,
+     "positions": "41–63",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Receiver's name, optional.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-12",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 12,
+     "name": "Immediate Origin Name",
+     "start": 64,
+     "end": 86,
+     "length": 23,
+     "positions": "64–86",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Sender's name, optional.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FH-13",
+     "record": "FH",
+     "record_type": "1",
+     "field_no": 13,
+     "name": "Reference Code",
+     "start": 87,
+     "end": 94,
+     "length": 8,
+     "positions": "87–94",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Sender's own use, optional.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01",
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "BH",
+   "record_type_code": "5",
+   "title": "Company/Batch Header",
+   "applies_to": [
+    "ALL except IAT"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S02"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "BH-01",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 5.",
+     "permitted_values": [
+      "5"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-02",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 2,
+     "name": "Service Class Code",
+     "start": 2,
+     "end": 4,
+     "length": 3,
+     "positions": "2–4",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "200 mixed, 220 credits only, 225 debits only.",
+     "permitted_values": [
+      "200 mixed",
+      "220 credits only",
+      "225 debits only"
+     ],
+     "dependencies": [
+      "BC-02 must match",
+      "Must agree with the transaction codes in the batch (VR-020)"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-03",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 3,
+     "name": "Company Name",
+     "start": 5,
+     "end": 20,
+     "length": 16,
+     "positions": "5–20",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Originator's name as the Receiver knows it; shows on statements.",
+     "example": "ACME CORP",
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-04",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 4,
+     "name": "Company Discretionary Data",
+     "start": 21,
+     "end": 40,
+     "length": 20,
+     "positions": "21–40",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Originator/ODFI codes for special handling of the batch.",
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-05",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 5,
+     "name": "Company Identification",
+     "start": 41,
+     "end": 50,
+     "length": 10,
+     "positions": "41–50",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Originator ID assigned by the ODFI, often 1 + tax ID.",
+     "example": "1123456789",
+     "dependencies": [
+      "BC-07 must match",
+      "Batching key (BAT-001)"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-06",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 6,
+     "name": "Standard Entry Class Code",
+     "start": 51,
+     "end": 53,
+     "length": 3,
+     "positions": "51–53",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "PPD, CCD, WEB, CIE… one per batch.",
+     "permitted_values": [
+      "PPD",
+      "CCD",
+      "WEB",
+      "CIE",
+      "TEL",
+      "CTX",
+      "IAT (own header)",
+      "…"
+     ],
+     "dependencies": [
+      "Selects the Entry Detail layout",
+      "Batching key (BAT-001)"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-07",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 7,
+     "name": "Company Entry Description",
+     "start": 54,
+     "end": 63,
+     "length": 10,
+     "positions": "54–63",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Purpose shown to the Receiver; PAYROLL, PURCHASE, REVERSAL… where required.",
+     "example": "PAYROLL",
+     "dependencies": [
+      "Required words for some payments (data/company_entry_descriptions.json)",
+      "Batching key (BAT-001)"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-08",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 8,
+     "name": "Company Descriptive Date",
+     "start": 64,
+     "end": 69,
+     "length": 6,
+     "positions": "64–69",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Statement date in any format; not used in processing.",
+     "example": "NOV 25",
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-09",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 9,
+     "name": "Effective Entry Date",
+     "start": 70,
+     "end": 75,
+     "length": 6,
+     "positions": "70–75",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "YYMMDD intended settlement banking day.",
+     "format": "YYMMDD; a valid banking day",
+     "example": "261125",
+     "dependencies": [
+      "Batching key (BAT-001)",
+      "Same-day date → Same Day ACH (BAT-012)"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-10",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 10,
+     "name": "Settlement Date (Julian)",
+     "start": 76,
+     "end": 78,
+     "length": 3,
+     "positions": "76–78",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Inserted by ACH Operator (leave blank)",
+     "description": "Blank; inserted by the ACH Operator.",
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-11",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 11,
+     "name": "Originator Status Code",
+     "start": 79,
+     "end": 79,
+     "length": 1,
+     "positions": "79",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "1 = ODFI is a depository institution bound by the Nacha Rules.",
+     "permitted_values": [
+      "1 (typical)",
+      "0 and 2: see OPEN Q1"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check",
+     "authority_note": "Value 1 is PUB; values 0 and 2 are RULES (OPEN Q1)"
+    },
+    {
+     "id": "BH-12",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 12,
+     "name": "Originating DFI Identification",
+     "start": 80,
+     "end": 87,
+     "length": 8,
+     "positions": "80–87",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "First 8 digits of the ODFI routing number; first 8 of every trace number.",
+     "example": "12345678",
+     "dependencies": [
+      "First 8 digits of every trace number in the batch",
+      "BC-10 must match"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BH-13",
+     "record": "BH",
+     "record_type": "5",
+     "field_no": 13,
+     "name": "Batch Number",
+     "start": 88,
+     "end": 94,
+     "length": 7,
+     "positions": "88–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Ascending within the file; repeated in the Batch Control.",
+     "example": "0000001",
+     "dependencies": [
+      "Ascending within the file",
+      "BC-11 must match"
+     ],
+     "applies_to": [
+      "ALL except IAT"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "ED_PPD_CCD",
+   "record_type_code": "6",
+   "title": "Entry Detail — PPD / CCD layout",
+   "applies_to": [
+    "PPD",
+    "CCD"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S02"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "ED_PPD_CCD-01",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 6.",
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-02",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 2,
+     "name": "Transaction Code",
+     "start": 2,
+     "end": 3,
+     "length": 2,
+     "positions": "2–3",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings…",
+     "permitted_values": [
+      "See data/transaction_codes.json"
+     ],
+     "example": "22",
+     "dependencies": [
+      "Service Class Code of the batch",
+      "Debit/credit totals in BC"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-03",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 3,
+     "name": "Receiving DFI Identification",
+     "start": 4,
+     "end": 11,
+     "length": 8,
+     "positions": "4–11",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "First 8 digits of the RDFI routing number; summed into the entry hash.",
+     "example": "09100001",
+     "dependencies": [
+      "Summed into Entry Hash (BC-04, FC-05)"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-04",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 4,
+     "name": "Check Digit",
+     "start": 12,
+     "end": 12,
+     "length": 1,
+     "positions": "12",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "9th digit of the RDFI routing number.",
+     "example": "9",
+     "dependencies": [
+      "Check-digit rule VR-004"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-05",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 5,
+     "name": "DFI Account Number",
+     "start": 13,
+     "end": 29,
+     "length": 17,
+     "positions": "13–29",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Receiver's account number, left-justified, space-filled.",
+     "format": "Left-justified, space-filled; never zero-pad",
+     "example": "4433221100",
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-06",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 6,
+     "name": "Amount",
+     "start": 30,
+     "end": 39,
+     "length": 10,
+     "positions": "30–39",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Cents, no decimal point.",
+     "format": "Cents, no decimal point, zero-filled",
+     "example": "0000245050",
+     "dependencies": [
+      "Debit or credit total in BC by transaction code"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-07",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 7,
+     "name": "Individual ID Number / Identification Number",
+     "start": 40,
+     "end": 54,
+     "length": 15,
+     "positions": "40–54",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Originator's reference for the Receiver.",
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-08",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 8,
+     "name": "Individual Name / Receiving Company Name",
+     "start": 55,
+     "end": 76,
+     "length": 22,
+     "positions": "55–76",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Receiver's name.",
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-09",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 9,
+     "name": "Discretionary Data",
+     "start": 77,
+     "end": 78,
+     "length": 2,
+     "positions": "77–78",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "ODFI/Originator codes.",
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-10",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 10,
+     "name": "Addenda Record Indicator",
+     "start": 79,
+     "end": 79,
+     "length": 1,
+     "positions": "79",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "0 none, 1 an addenda follows.",
+     "permitted_values": [
+      "0",
+      "1"
+     ],
+     "dependencies": [
+      "1 ⇒ next record is an addenda (VR-007)"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_PPD_CCD-11",
+     "record": "ED_PPD_CCD",
+     "record_type": "6",
+     "field_no": 11,
+     "name": "Trace Number",
+     "start": 80,
+     "end": 94,
+     "length": 15,
+     "positions": "80–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "ODFI 8-digit ID + 7-digit sequence; unique, ascending.",
+     "format": "ODFI 8-digit ID + 7-digit sequence",
+     "example": "123456780000001",
+     "dependencies": [
+      "Starts with BH-12 (VR-006)",
+      "Unique, ascending within the batch (BAT-010)"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "ED_WEB_TEL",
+   "record_type_code": "6",
+   "title": "Entry Detail — WEB / TEL layout",
+   "applies_to": [
+    "WEB",
+    "TEL"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S02"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "ED_WEB_TEL-01",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 6.",
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-02",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 2,
+     "name": "Transaction Code",
+     "start": 2,
+     "end": 3,
+     "length": 2,
+     "positions": "2–3",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings…",
+     "permitted_values": [
+      "See data/transaction_codes.json"
+     ],
+     "example": "22",
+     "dependencies": [
+      "Service Class Code of the batch",
+      "Debit/credit totals in BC"
+     ],
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-03",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 3,
+     "name": "Receiving DFI Identification",
+     "start": 4,
+     "end": 11,
+     "length": 8,
+     "positions": "4–11",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "First 8 digits of the RDFI routing number; summed into the entry hash.",
+     "example": "09100001",
+     "dependencies": [
+      "Summed into Entry Hash (BC-04, FC-05)"
+     ],
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-04",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 4,
+     "name": "Check Digit",
+     "start": 12,
+     "end": 12,
+     "length": 1,
+     "positions": "12",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "9th digit of the RDFI routing number.",
+     "example": "9",
+     "dependencies": [
+      "Check-digit rule VR-004"
+     ],
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-05",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 5,
+     "name": "DFI Account Number",
+     "start": 13,
+     "end": 29,
+     "length": 17,
+     "positions": "13–29",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Receiver's account number, left-justified, space-filled.",
+     "format": "Left-justified, space-filled; never zero-pad",
+     "example": "4433221100",
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-06",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 6,
+     "name": "Amount",
+     "start": 30,
+     "end": 39,
+     "length": 10,
+     "positions": "30–39",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Cents, no decimal point.",
+     "format": "Cents, no decimal point, zero-filled",
+     "example": "0000245050",
+     "dependencies": [
+      "Debit or credit total in BC by transaction code"
+     ],
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-07",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 7,
+     "name": "Individual Identification Number",
+     "start": 40,
+     "end": 54,
+     "length": 15,
+     "positions": "40–54",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Conditional",
+     "description": "Optional on debits; on P2P credits, the sending consumer's name.",
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-08",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 8,
+     "name": "Individual Name",
+     "start": 55,
+     "end": 76,
+     "length": 22,
+     "positions": "55–76",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Receiver's name.",
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-09",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 9,
+     "name": "Payment Type Code",
+     "start": 77,
+     "end": 78,
+     "length": 2,
+     "positions": "77–78",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "R recurring, S single. (TEL blank allowed: unverified, OPEN Q4)",
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-10",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 10,
+     "name": "Addenda Record Indicator",
+     "start": 79,
+     "end": 79,
+     "length": 1,
+     "positions": "79",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "WEB 0 or 1; TEL always 0.",
+     "permitted_values": [
+      "0",
+      "1"
+     ],
+     "dependencies": [
+      "1 ⇒ next record is an addenda (VR-007)"
+     ],
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_WEB_TEL-11",
+     "record": "ED_WEB_TEL",
+     "record_type": "6",
+     "field_no": 11,
+     "name": "Trace Number",
+     "start": 80,
+     "end": 94,
+     "length": 15,
+     "positions": "80–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "ODFI 8-digit ID + 7-digit sequence; unique, ascending.",
+     "format": "ODFI 8-digit ID + 7-digit sequence",
+     "example": "123456780000001",
+     "dependencies": [
+      "Starts with BH-12 (VR-006)",
+      "Unique, ascending within the batch (BAT-010)"
+     ],
+     "applies_to": [
+      "WEB",
+      "TEL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "ED_CIE_MTE",
+   "record_type_code": "6",
+   "title": "Entry Detail — CIE / MTE layout",
+   "applies_to": [
+    "CIE",
+    "MTE"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S02",
+    "S06"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "ED_CIE_MTE-01",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 6.",
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-02",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 2,
+     "name": "Transaction Code",
+     "start": 2,
+     "end": 3,
+     "length": 2,
+     "positions": "2–3",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings…",
+     "permitted_values": [
+      "See data/transaction_codes.json"
+     ],
+     "example": "22",
+     "dependencies": [
+      "Service Class Code of the batch",
+      "Debit/credit totals in BC"
+     ],
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-03",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 3,
+     "name": "Receiving DFI Identification",
+     "start": 4,
+     "end": 11,
+     "length": 8,
+     "positions": "4–11",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "First 8 digits of the RDFI routing number; summed into the entry hash.",
+     "example": "09100001",
+     "dependencies": [
+      "Summed into Entry Hash (BC-04, FC-05)"
+     ],
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-04",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 4,
+     "name": "Check Digit",
+     "start": 12,
+     "end": 12,
+     "length": 1,
+     "positions": "12",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "9th digit of the RDFI routing number.",
+     "example": "9",
+     "dependencies": [
+      "Check-digit rule VR-004"
+     ],
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-05",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 5,
+     "name": "DFI Account Number",
+     "start": 13,
+     "end": 29,
+     "length": 17,
+     "positions": "13–29",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Receiver's account number, left-justified, space-filled.",
+     "format": "Left-justified, space-filled; never zero-pad",
+     "example": "4433221100",
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-06",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 6,
+     "name": "Amount",
+     "start": 30,
+     "end": 39,
+     "length": 10,
+     "positions": "30–39",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Cents, no decimal point.",
+     "format": "Cents, no decimal point, zero-filled",
+     "example": "0000245050",
+     "dependencies": [
+      "Debit or credit total in BC by transaction code"
+     ],
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-07",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 7,
+     "name": "Individual Name",
+     "start": 40,
+     "end": 54,
+     "length": 15,
+     "positions": "40–54",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "The consumer paying (only 15 characters).",
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-08",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 8,
+     "name": "Individual Identification Number",
+     "start": 55,
+     "end": 76,
+     "length": 22,
+     "positions": "55–76",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Consumer's ID with the biller, e.g. account number on the bill.",
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-09",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 9,
+     "name": "Discretionary Data",
+     "start": 77,
+     "end": 78,
+     "length": 2,
+     "positions": "77–78",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "ODFI/Originator codes.",
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-10",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 10,
+     "name": "Addenda Record Indicator",
+     "start": 79,
+     "end": 79,
+     "length": 1,
+     "positions": "79",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "0 or 1.",
+     "permitted_values": [
+      "0",
+      "1"
+     ],
+     "dependencies": [
+      "1 ⇒ next record is an addenda (VR-007)"
+     ],
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "ED_CIE_MTE-11",
+     "record": "ED_CIE_MTE",
+     "record_type": "6",
+     "field_no": 11,
+     "name": "Trace Number",
+     "start": 80,
+     "end": 94,
+     "length": 15,
+     "positions": "80–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "ODFI 8-digit ID + 7-digit sequence; unique, ascending.",
+     "format": "ODFI 8-digit ID + 7-digit sequence",
+     "example": "123456780000001",
+     "dependencies": [
+      "Starts with BH-12 (VR-006)",
+      "Unique, ascending within the batch (BAT-010)"
+     ],
+     "applies_to": [
+      "CIE",
+      "MTE"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02",
+      "S06"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "AD05",
+   "record_type_code": "7",
+   "title": "Addenda — type 05 (payment related information)",
+   "applies_to": [
+    "PPD",
+    "CCD",
+    "WEB",
+    "CIE",
+    "CTX"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S02"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "AD05-01",
+     "record": "AD05",
+     "record_type": "7",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 7.",
+     "applies_to": [
+      "PPD",
+      "CCD",
+      "WEB",
+      "CIE",
+      "CTX"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "AD05-02",
+     "record": "AD05",
+     "record_type": "7",
+     "field_no": 2,
+     "name": "Addenda Type Code",
+     "start": 2,
+     "end": 3,
+     "length": 2,
+     "positions": "2–3",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "05 payment information.",
+     "permitted_values": [
+      "05"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD",
+      "WEB",
+      "CIE",
+      "CTX"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "AD05-03",
+     "record": "AD05",
+     "record_type": "7",
+     "field_no": 3,
+     "name": "Payment Related Information",
+     "start": 4,
+     "end": 83,
+     "length": 80,
+     "positions": "4–83",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Free text or a standard format (X12, TXP, 835 TRN).",
+     "applies_to": [
+      "PPD",
+      "CCD",
+      "WEB",
+      "CIE",
+      "CTX"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "AD05-04",
+     "record": "AD05",
+     "record_type": "7",
+     "field_no": 4,
+     "name": "Addenda Sequence Number",
+     "start": 84,
+     "end": 87,
+     "length": 4,
+     "positions": "84–87",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "0001 for the single addenda on PPD/CCD/WEB/CIE.",
+     "permitted_values": [
+      "0001 for PPD/CCD/WEB/CIE"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD",
+      "WEB",
+      "CIE",
+      "CTX"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "AD05-05",
+     "record": "AD05",
+     "record_type": "7",
+     "field_no": 5,
+     "name": "Entry Detail Sequence Number",
+     "start": 88,
+     "end": 94,
+     "length": 7,
+     "positions": "88–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Last 7 digits of the related entry's trace number.",
+     "dependencies": [
+      "= last 7 digits of the related entry trace number"
+     ],
+     "applies_to": [
+      "PPD",
+      "CCD",
+      "WEB",
+      "CIE",
+      "CTX"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "AD99",
+   "record_type_code": "7",
+   "title": "Addenda — type 99 (return)",
+   "applies_to": [
+    "Returns (original SEC code)"
+   ],
+   "authority": "RULES",
+   "source_ids": [
+    "S08"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "AD99-01",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 7.",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD99-02",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 2,
+     "name": "Addenda Type Code",
+     "start": 2,
+     "end": 3,
+     "length": 2,
+     "positions": "2–3",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "99 return.",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD99-03",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 3,
+     "name": "Return Reason Code",
+     "start": 4,
+     "end": 6,
+     "length": 3,
+     "positions": "4–6",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "R01, R02, R03…",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD99-04",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 4,
+     "name": "Original Entry Trace Number",
+     "start": 7,
+     "end": 21,
+     "length": 15,
+     "positions": "7–21",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Trace of the entry being returned.",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD99-05",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 5,
+     "name": "Date of Death",
+     "start": 22,
+     "end": 27,
+     "length": 6,
+     "positions": "22–27",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Conditional",
+     "description": "YYMMDD, only R14/R15.",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD99-06",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 6,
+     "name": "Original Receiving DFI Identification",
+     "start": 28,
+     "end": 35,
+     "length": 8,
+     "positions": "28–35",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "RDFI of the original entry.",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD99-07",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 7,
+     "name": "Addenda Information",
+     "start": 36,
+     "end": 79,
+     "length": 44,
+     "positions": "36–79",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "RDFI free text.",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD99-08",
+     "record": "AD99",
+     "record_type": "7",
+     "field_no": 8,
+     "name": "Trace Number",
+     "start": 80,
+     "end": 94,
+     "length": 15,
+     "positions": "80–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Same as the return entry's trace.",
+     "applies_to": [
+      "Returns (original SEC code)"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    }
+   ]
+  },
+  {
+   "id": "AD98",
+   "record_type_code": "7",
+   "title": "Addenda — type 98 (notification of change)",
+   "applies_to": [
+    "COR"
+   ],
+   "authority": "RULES",
+   "source_ids": [
+    "S08"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "AD98-01",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 7.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-02",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 2,
+     "name": "Addenda Type Code",
+     "start": 2,
+     "end": 3,
+     "length": 2,
+     "positions": "2–3",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "98 Notification of Change.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-03",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 3,
+     "name": "Change Code",
+     "start": 4,
+     "end": 6,
+     "length": 3,
+     "positions": "4–6",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "C01 account, C02 routing, C03 both, C05 transaction code…",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-04",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 4,
+     "name": "Original Entry Trace Number",
+     "start": 7,
+     "end": 21,
+     "length": 15,
+     "positions": "7–21",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Trace of the original entry.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-05",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 5,
+     "name": "Reserved",
+     "start": 22,
+     "end": 27,
+     "length": 6,
+     "positions": "22–27",
+     "data_type": "Blank",
+     "justification": "Spaces",
+     "requirement": "Reserved (blank)",
+     "description": "Blanks.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-06",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 6,
+     "name": "Original Receiving DFI Identification",
+     "start": 28,
+     "end": 35,
+     "length": 8,
+     "positions": "28–35",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "RDFI of the original entry.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-07",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 7,
+     "name": "Corrected Data",
+     "start": 36,
+     "end": 64,
+     "length": 29,
+     "positions": "36–64",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "The corrected value.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-08",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 8,
+     "name": "Reserved",
+     "start": 65,
+     "end": 79,
+     "length": 15,
+     "positions": "65–79",
+     "data_type": "Blank",
+     "justification": "Spaces",
+     "requirement": "Reserved (blank)",
+     "description": "Blanks.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    },
+    {
+     "id": "AD98-09",
+     "record": "AD98",
+     "record_type": "7",
+     "field_no": 9,
+     "name": "Trace Number",
+     "start": 80,
+     "end": 94,
+     "length": 15,
+     "positions": "80–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "RDFI's trace for the NOC.",
+     "applies_to": [
+      "COR"
+     ],
+     "authority": "RULES",
+     "source_ids": [
+      "S08"
+     ],
+     "verification": "Needs authorized Rules verification"
+    }
+   ]
+  },
+  {
+   "id": "BC",
+   "record_type_code": "8",
+   "title": "Company/Batch Control",
+   "applies_to": [
+    "ALL"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S02"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "BC-01",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 8.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-02",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 2,
+     "name": "Service Class Code",
+     "start": 2,
+     "end": 4,
+     "length": 3,
+     "positions": "2–4",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Same as the Batch Header.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-03",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 3,
+     "name": "Entry/Addenda Count",
+     "start": 5,
+     "end": 10,
+     "length": 6,
+     "positions": "5–10",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Type 6 + type 7 records in the batch.",
+     "dependencies": [
+      "Count of type 6 + type 7 records in the batch"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-04",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 4,
+     "name": "Entry Hash",
+     "start": 11,
+     "end": 20,
+     "length": 10,
+     "positions": "11–20",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Sum of 8-digit RDFI IDs, rightmost 10 digits.",
+     "dependencies": [
+      "Σ entry RDFI IDs (positions 4–11), rightmost 10 digits"
+     ],
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-05",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 5,
+     "name": "Total Debit Entry Dollar Amount",
+     "start": 21,
+     "end": 32,
+     "length": 12,
+     "positions": "21–32",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Cents.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-06",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 6,
+     "name": "Total Credit Entry Dollar Amount",
+     "start": 33,
+     "end": 44,
+     "length": 12,
+     "positions": "33–44",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Cents.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-07",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 7,
+     "name": "Company Identification",
+     "start": 45,
+     "end": 54,
+     "length": 10,
+     "positions": "45–54",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Required",
+     "description": "Same as the Batch Header.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-08",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 8,
+     "name": "Message Authentication Code",
+     "start": 55,
+     "end": 73,
+     "length": 19,
+     "positions": "55–73",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "Optional",
+     "description": "Optional, usually blank.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-09",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 9,
+     "name": "Reserved",
+     "start": 74,
+     "end": 79,
+     "length": 6,
+     "positions": "74–79",
+     "data_type": "Blank",
+     "justification": "Spaces",
+     "requirement": "Reserved (blank)",
+     "description": "Blanks.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-10",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 10,
+     "name": "Originating DFI Identification",
+     "start": 80,
+     "end": 87,
+     "length": 8,
+     "positions": "80–87",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Same as the Batch Header.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "BC-11",
+     "record": "BC",
+     "record_type": "8",
+     "field_no": 11,
+     "name": "Batch Number",
+     "start": 88,
+     "end": 94,
+     "length": 7,
+     "positions": "88–94",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Same as the Batch Header.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "FC",
+   "record_type_code": "9",
+   "title": "File Control",
+   "applies_to": [
+    "ALL"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S02"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "FC-01",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 1,
+     "name": "Record Type Code",
+     "start": 1,
+     "end": 1,
+     "length": 1,
+     "positions": "1",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Always 9.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FC-02",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 2,
+     "name": "Batch Count",
+     "start": 2,
+     "end": 7,
+     "length": 6,
+     "positions": "2–7",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Number of batches.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FC-03",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 3,
+     "name": "Block Count",
+     "start": 8,
+     "end": 13,
+     "length": 6,
+     "positions": "8–13",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "All lines incl. padding ÷ 10.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FC-04",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 4,
+     "name": "Entry/Addenda Count",
+     "start": 14,
+     "end": 21,
+     "length": 8,
+     "positions": "14–21",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "All type 6 + 7 records.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FC-05",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 5,
+     "name": "Entry Hash",
+     "start": 22,
+     "end": 31,
+     "length": 10,
+     "positions": "22–31",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Sum of batch hashes, rightmost 10 digits.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FC-06",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 6,
+     "name": "Total Debit Entry Dollar Amount in File",
+     "start": 32,
+     "end": 43,
+     "length": 12,
+     "positions": "32–43",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Cents.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FC-07",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 7,
+     "name": "Total Credit Entry Dollar Amount in File",
+     "start": 44,
+     "end": 55,
+     "length": 12,
+     "positions": "44–55",
+     "data_type": "Numeric",
+     "justification": "Right-justified, zero-filled",
+     "requirement": "Required",
+     "description": "Cents.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    },
+    {
+     "id": "FC-08",
+     "record": "FC",
+     "record_type": "9",
+     "field_no": 8,
+     "name": "Reserved",
+     "start": 56,
+     "end": 94,
+     "length": 39,
+     "positions": "56–94",
+     "data_type": "Blank",
+     "justification": "Spaces",
+     "requirement": "Reserved (blank)",
+     "description": "Blanks.",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S02"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  },
+  {
+   "id": "PAD",
+   "record_type_code": "9",
+   "title": "Padding (filler) record",
+   "applies_to": [
+    "ALL"
+   ],
+   "authority": "PUB",
+   "source_ids": [
+    "S01"
+   ],
+   "record_length": 94,
+   "fields": [
+    {
+     "id": "PAD-01",
+     "record": "PAD",
+     "record_type": "9",
+     "field_no": 1,
+     "name": "Filler",
+     "start": 1,
+     "end": 94,
+     "length": 94,
+     "positions": "1–94",
+     "data_type": "Numeric",
+     "justification": "All 9s",
+     "requirement": "Required",
+     "description": "All 9s after the File Control, to reach a multiple of 10 records.",
+     "example": "9999999999… (94 nines)",
+     "applies_to": [
+      "ALL"
+     ],
+     "authority": "PUB",
+     "source_ids": [
+      "S01"
+     ],
+     "verification": "Drafted from source; pending re-check"
+    }
+   ]
+  }
+ ]
+}

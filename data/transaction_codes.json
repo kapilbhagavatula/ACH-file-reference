@@ -1,0 +1,218 @@
+{
+ "schema": "ach-file-intelligence/transaction-codes@1",
+ "knowledge_version": "1.0.0",
+ "generated": "2026-11-26",
+ "rule": "First digit = account type; second digit 1–4 credit side, 5–9 debit side. Debit/credit describe the Receiver account.",
+ "codes": [
+  {
+   "code": "21",
+   "account": "Checking",
+   "meaning": "Return or NOC on a credit",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "22",
+   "account": "Checking",
+   "meaning": "Credit (live)",
+   "side": "credit",
+   "authority": "PUB"
+  },
+  {
+   "code": "23",
+   "account": "Checking",
+   "meaning": "Prenote, credit",
+   "side": "credit",
+   "authority": "PUB"
+  },
+  {
+   "code": "24",
+   "account": "Checking",
+   "meaning": "Zero-dollar credit with remittance",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "26",
+   "account": "Checking",
+   "meaning": "Return or NOC on a debit",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "27",
+   "account": "Checking",
+   "meaning": "Debit (live)",
+   "side": "debit",
+   "authority": "PUB"
+  },
+  {
+   "code": "28",
+   "account": "Checking",
+   "meaning": "Prenote, debit",
+   "side": "debit",
+   "authority": "PUB"
+  },
+  {
+   "code": "29",
+   "account": "Checking",
+   "meaning": "Zero-dollar debit with remittance",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "31",
+   "account": "Savings",
+   "meaning": "Return or NOC on a credit",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "32",
+   "account": "Savings",
+   "meaning": "Credit (live)",
+   "side": "credit",
+   "authority": "PUB"
+  },
+  {
+   "code": "33",
+   "account": "Savings",
+   "meaning": "Prenote, credit",
+   "side": "credit",
+   "authority": "PUB"
+  },
+  {
+   "code": "34",
+   "account": "Savings",
+   "meaning": "Zero-dollar credit with remittance",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "36",
+   "account": "Savings",
+   "meaning": "Return or NOC on a debit",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "37",
+   "account": "Savings",
+   "meaning": "Debit (live)",
+   "side": "debit",
+   "authority": "PUB"
+  },
+  {
+   "code": "38",
+   "account": "Savings",
+   "meaning": "Prenote, debit",
+   "side": "debit",
+   "authority": "PUB"
+  },
+  {
+   "code": "39",
+   "account": "Savings",
+   "meaning": "Zero-dollar debit with remittance",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "41",
+   "account": "General ledger",
+   "meaning": "Return or NOC on a credit",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "42",
+   "account": "General ledger",
+   "meaning": "Credit (live)",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "43",
+   "account": "General ledger",
+   "meaning": "Prenote, credit",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "44",
+   "account": "General ledger",
+   "meaning": "Zero-dollar credit with remittance",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "46",
+   "account": "General ledger",
+   "meaning": "Return or NOC on a debit",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "47",
+   "account": "General ledger",
+   "meaning": "Debit (live)",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "48",
+   "account": "General ledger",
+   "meaning": "Prenote, debit",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "49",
+   "account": "General ledger",
+   "meaning": "Zero-dollar debit with remittance",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "51",
+   "account": "Loan",
+   "meaning": "Return or NOC on a credit",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "52",
+   "account": "Loan",
+   "meaning": "Credit (live)",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "53",
+   "account": "Loan",
+   "meaning": "Prenote, credit",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "54",
+   "account": "Loan",
+   "meaning": "Zero-dollar credit with remittance",
+   "side": "credit",
+   "authority": "RULES"
+  },
+  {
+   "code": "55",
+   "account": "Loan",
+   "meaning": "Loan debit (reversals only)",
+   "side": "debit",
+   "authority": "RULES"
+  },
+  {
+   "code": "56",
+   "account": "Loan",
+   "meaning": "Return or NOC on a debit",
+   "side": "debit",
+   "authority": "RULES"
+  }
+ ]
+}

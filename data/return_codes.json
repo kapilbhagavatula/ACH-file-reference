@@ -1,0 +1,65 @@
+{
+ "schema": "ach-file-intelligence/return-codes@1",
+ "knowledge_version": "1.0.0",
+ "generated": "2026-11-26",
+ "authority": "RULES",
+ "note": "Partial list; confirm codes and timeframes against Rules Appendix Four.",
+ "window_rule": "2 banking days = available to ODFI by opening of business on the 2nd banking day after settlement; extended return = 60 calendar days",
+ "codes": [
+  {
+   "code": "R01",
+   "meaning": "Insufficient funds",
+   "window": "2 banking days"
+  },
+  {
+   "code": "R02",
+   "meaning": "Account closed",
+   "window": "2 banking days"
+  },
+  {
+   "code": "R03",
+   "meaning": "No account / unable to locate account",
+   "window": "2 banking days"
+  },
+  {
+   "code": "R04",
+   "meaning": "Invalid account number structure",
+   "window": "2 banking days"
+  },
+  {
+   "code": "R05",
+   "meaning": "Unauthorized debit to consumer account using a corporate SEC code",
+   "window": "60 calendar days"
+  },
+  {
+   "code": "R06",
+   "meaning": "Returned per ODFI request",
+   "window": "Per Rules"
+  },
+  {
+   "code": "R07",
+   "meaning": "Authorization revoked by customer",
+   "window": "60 calendar days"
+  },
+  {
+   "code": "R10",
+   "meaning": "Customer advises not authorized",
+   "window": "60 calendar days"
+  },
+  {
+   "code": "R29",
+   "meaning": "Corporate customer advises not authorized",
+   "window": "2 banking days"
+  },
+  {
+   "code": "R61, R67–R70",
+   "meaning": "Dishonored returns (ODFI)",
+   "window": "Per Rules"
+  },
+  {
+   "code": "R71–R77",
+   "meaning": "Contested dishonored returns (RDFI)",
+   "window": "Per Rules"
+  }
+ ]
+}

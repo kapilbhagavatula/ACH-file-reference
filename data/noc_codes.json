@@ -1,0 +1,28 @@
+{
+ "schema": "ach-file-intelligence/noc-codes@1",
+ "knowledge_version": "1.0.0",
+ "generated": "2026-11-26",
+ "authority": "RULES",
+ "codes": [
+  {
+   "code": "C01",
+   "meaning": "Incorrect account number"
+  },
+  {
+   "code": "C02",
+   "meaning": "Incorrect routing number"
+  },
+  {
+   "code": "C03",
+   "meaning": "Incorrect routing and account number"
+  },
+  {
+   "code": "C05",
+   "meaning": "Incorrect transaction code"
+  },
+  {
+   "code": "C61–C69",
+   "meaning": "Refused NOC codes (ODFI)"
+  }
+ ]
+}
