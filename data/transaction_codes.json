@@ -1,218 +1,482 @@
 {
- "schema": "ach-file-intelligence/transaction-codes@1",
- "knowledge_version": "1.0.0",
- "generated": "2026-11-26",
- "rule": "First digit = account type; second digit 1–4 credit side, 5–9 debit side. Debit/credit describe the Receiver account.",
+ "schema": "ach-file-intelligence/transaction-codes@3",
+ "knowledge_version": "1.3.0",
+ "generated": "2026-11-29",
+ "rule": "First digit = account type (2 checking, 3 savings, 4 general ledger, 5 loan; 8 = ADV accounting records). Second digit = what the entry does: 1/6 return or NOC, 2/7 live credit/debit, 3/8 prenote, 4/9 zero-dollar with remittance. Debit and credit describe the Receiver's account. PUB codes are from Nacha's Developer Guide; GOV codes from the U.S. Treasury Fiscal Service data registry (public domain), matching public bank guides.",
  "codes": [
+  {
+   "code": "20",
+   "account": "Checking",
+   "meaning": "Reserved",
+   "kind": "Reserved",
+   "side": "—",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
   {
    "code": "21",
    "account": "Checking",
-   "meaning": "Return or NOC on a credit",
+   "meaning": "Return or NOC for a checking credit (original code 22, 23 or 24)",
+   "kind": "Return or NOC",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "22",
    "account": "Checking",
-   "meaning": "Credit (live)",
+   "meaning": "Credit",
+   "kind": "Live entry",
    "side": "credit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01"
+   ]
   },
   {
    "code": "23",
    "account": "Checking",
-   "meaning": "Prenote, credit",
+   "meaning": "Credit prenote; also used for non-dollar DNE and ENR entries",
+   "kind": "Prenote",
    "side": "credit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01",
+    "S17"
+   ]
   },
   {
    "code": "24",
    "account": "Checking",
-   "meaning": "Zero-dollar credit with remittance",
+   "meaning": "Zero-dollar credit with remittance data (CCD, CTX, IAT); also ACK and ATX acknowledgments",
+   "kind": "Zero-dollar",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "25",
+   "account": "Checking",
+   "meaning": "Reserved",
+   "kind": "Reserved",
+   "side": "—",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "26",
    "account": "Checking",
-   "meaning": "Return or NOC on a debit",
+   "meaning": "Return or NOC for a checking debit (original code 27, 28 or 29)",
+   "kind": "Return or NOC",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "27",
    "account": "Checking",
-   "meaning": "Debit (live)",
+   "meaning": "Debit",
+   "kind": "Live entry",
    "side": "debit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01"
+   ]
   },
   {
    "code": "28",
    "account": "Checking",
-   "meaning": "Prenote, debit",
+   "meaning": "Debit prenote",
+   "kind": "Prenote",
    "side": "debit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01"
+   ]
   },
   {
    "code": "29",
    "account": "Checking",
-   "meaning": "Zero-dollar debit with remittance",
+   "meaning": "Zero-dollar debit with remittance data (CCD, CTX)",
+   "kind": "Zero-dollar",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "31",
    "account": "Savings",
-   "meaning": "Return or NOC on a credit",
+   "meaning": "Return or NOC for a savings credit (original code 32, 33 or 34)",
+   "kind": "Return or NOC",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "32",
    "account": "Savings",
-   "meaning": "Credit (live)",
+   "meaning": "Credit",
+   "kind": "Live entry",
    "side": "credit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01"
+   ]
   },
   {
    "code": "33",
    "account": "Savings",
-   "meaning": "Prenote, credit",
+   "meaning": "Credit prenote; also used for non-dollar DNE and ENR entries",
+   "kind": "Prenote",
    "side": "credit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01",
+    "S17"
+   ]
   },
   {
    "code": "34",
    "account": "Savings",
-   "meaning": "Zero-dollar credit with remittance",
+   "meaning": "Zero-dollar credit with remittance data (CCD, CTX, IAT); also ACK and ATX acknowledgments",
+   "kind": "Zero-dollar",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "36",
    "account": "Savings",
-   "meaning": "Return or NOC on a debit",
+   "meaning": "Return or NOC for a savings debit (original code 37, 38 or 39)",
+   "kind": "Return or NOC",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "37",
    "account": "Savings",
-   "meaning": "Debit (live)",
+   "meaning": "Debit",
+   "kind": "Live entry",
    "side": "debit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01"
+   ]
   },
   {
    "code": "38",
    "account": "Savings",
-   "meaning": "Prenote, debit",
+   "meaning": "Debit prenote",
+   "kind": "Prenote",
    "side": "debit",
-   "authority": "PUB"
+   "authority": "PUB",
+   "source_ids": [
+    "S01"
+   ]
   },
   {
    "code": "39",
    "account": "Savings",
-   "meaning": "Zero-dollar debit with remittance",
+   "meaning": "Zero-dollar debit with remittance data (CCD, CTX)",
+   "kind": "Zero-dollar",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "41",
    "account": "General ledger",
-   "meaning": "Return or NOC on a credit",
+   "meaning": "Return or NOC for a GL credit (original code 42, 43 or 44)",
+   "kind": "Return or NOC",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "42",
    "account": "General ledger",
-   "meaning": "Credit (live)",
+   "meaning": "Credit to a bank general-ledger account",
+   "kind": "Live entry",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "43",
    "account": "General ledger",
-   "meaning": "Prenote, credit",
+   "meaning": "GL credit prenote",
+   "kind": "Prenote",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "44",
    "account": "General ledger",
-   "meaning": "Zero-dollar credit with remittance",
+   "meaning": "Zero-dollar GL credit with remittance data (CCD, CTX)",
+   "kind": "Zero-dollar",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "46",
    "account": "General ledger",
-   "meaning": "Return or NOC on a debit",
+   "meaning": "Return or NOC for a GL debit (original code 47, 48 or 49)",
+   "kind": "Return or NOC",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "47",
    "account": "General ledger",
-   "meaning": "Debit (live)",
+   "meaning": "Debit to a bank general-ledger account",
+   "kind": "Live entry",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "48",
    "account": "General ledger",
-   "meaning": "Prenote, debit",
+   "meaning": "GL debit prenote",
+   "kind": "Prenote",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "49",
    "account": "General ledger",
-   "meaning": "Zero-dollar debit with remittance",
+   "meaning": "Zero-dollar GL debit with remittance data (CCD, CTX)",
+   "kind": "Zero-dollar",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "51",
    "account": "Loan",
-   "meaning": "Return or NOC on a credit",
+   "meaning": "Return or NOC for a loan credit (original code 52, 53 or 54)",
+   "kind": "Return or NOC",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "52",
    "account": "Loan",
-   "meaning": "Credit (live)",
+   "meaning": "Credit to a loan account (e.g. a loan payment)",
+   "kind": "Live entry",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "53",
    "account": "Loan",
-   "meaning": "Prenote, credit",
+   "meaning": "Loan credit prenote",
+   "kind": "Prenote",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "54",
    "account": "Loan",
-   "meaning": "Zero-dollar credit with remittance",
+   "meaning": "Zero-dollar loan credit with remittance data (CCD, CTX)",
+   "kind": "Zero-dollar",
    "side": "credit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "55",
    "account": "Loan",
-   "meaning": "Loan debit (reversals only)",
+   "meaning": "Debit to a loan account — only to reverse a credit sent in error",
+   "kind": "Live entry",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   },
   {
    "code": "56",
    "account": "Loan",
-   "meaning": "Return or NOC on a debit",
+   "meaning": "Return or NOC for a loan debit (original code 55)",
+   "kind": "Return or NOC",
    "side": "debit",
-   "authority": "RULES"
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "81",
+   "account": "ADV accounting",
+   "meaning": "Credit for ACH debits originated",
+   "kind": "Accounting advice (ADV only)",
+   "side": "credit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "82",
+   "account": "ADV accounting",
+   "meaning": "Debit for ACH credits originated",
+   "kind": "Accounting advice (ADV only)",
+   "side": "debit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "83",
+   "account": "ADV accounting",
+   "meaning": "Credit for ACH credits received",
+   "kind": "Accounting advice (ADV only)",
+   "side": "credit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "84",
+   "account": "ADV accounting",
+   "meaning": "Debit for ACH debits received",
+   "kind": "Accounting advice (ADV only)",
+   "side": "debit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "85",
+   "account": "ADV accounting",
+   "meaning": "Credit for ACH credits in rejected batches",
+   "kind": "Accounting advice (ADV only)",
+   "side": "credit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "86",
+   "account": "ADV accounting",
+   "meaning": "Debit for ACH debits in rejected batches",
+   "kind": "Accounting advice (ADV only)",
+   "side": "debit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "87",
+   "account": "ADV accounting",
+   "meaning": "Summary credit for respondent ACH activity",
+   "kind": "Accounting advice (ADV only)",
+   "side": "credit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
+  },
+  {
+   "code": "88",
+   "account": "ADV accounting",
+   "meaning": "Summary debit for respondent ACH activity",
+   "kind": "Accounting advice (ADV only)",
+   "side": "debit",
+   "authority": "GOV",
+   "source_ids": [
+    "S17",
+    "S18"
+   ]
   }
  ]
 }

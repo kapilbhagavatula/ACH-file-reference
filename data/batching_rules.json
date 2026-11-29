@@ -6,7 +6,7 @@
   {
    "id": "BAT-001",
    "title": "Batch key",
-   "rule": "Entries may share a batch only when SEC code, Effective Entry Date, Company Identification and Company Entry Description are all the same; any difference starts a new batch.",
+   "rule": "Entries are batched together only when the SEC code, Effective Entry Date, Company Identification and Company Entry Description (batch descriptor) are identical; any variation in the batch header calls for a separate batch.",
    "authority": "PUB",
    "source": "S01"
   },
@@ -69,7 +69,7 @@
   {
    "id": "BAT-010",
    "title": "Trace numbers",
-   "rule": "Trace = ODFI 8-digit ID (Batch Header 80–87) + 7-digit sequence; unique and ascending within the batch. Continuing the sequence across batches and the day is common practice (REC); exact uniqueness scope is OPEN Q7.",
+   "rule": "Trace number = ODFI 8-digit ID (Batch Header 80–87) + 7-digit sequence, assigned by the ODFI; ascending and unique. Continuing the sequence across batches and the day is common practice (REC).",
    "authority": "PUB",
    "source": "S02"
   },
@@ -83,7 +83,7 @@
   {
    "id": "BAT-012",
    "title": "Same Day ACH",
-   "rule": "Effective Entry Date of today, submitted before the ODFI's same-day cutoff, makes entries Same Day; $1,000,000 per-entry limit; IAT not eligible.",
+   "rule": "Same Day entries must be ≤ $1,000,000 each, must not use IAT, and must reach the originating bank's same-day deadline with a same-day effective date.",
    "authority": "PUB",
    "source": "S01"
   },
@@ -91,13 +91,6 @@
    "id": "BAT-013",
    "title": "Balanced files",
    "rule": "A balanced file includes the offsetting entry to the Originator's own account so debits equal credits; unbalanced files leave the offset to the ODFI. ODFI decides which it accepts.",
-   "authority": "REC",
-   "source": ""
-  },
-  {
-   "id": "BAT-014",
-   "title": "Returns batching",
-   "rule": "A return batch copies the original batch header (Company Name, Company ID, SEC code, description); returns from the same original batch may share one return batch; never mixed with forward entries.",
    "authority": "REC",
    "source": ""
   },

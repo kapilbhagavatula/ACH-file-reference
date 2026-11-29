@@ -1,0 +1,4896 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>ACH File Intelligence — full reference</title><meta name='description' content='Single-page, plain-HTML edition of the ACH File Intelligence reference to the Nacha ACH file format.'><style>body{font:16px/1.6 -apple-system,'Segoe UI',Inter,Arial,sans-serif;color:#0e1726;max-width:980px;margin:0 auto;padding:28px 20px 80px;background:#fff}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:24px;margin:44px 0 10px;padding-top:12px;border-top:2px solid #0b1b2e}h3{font-size:19px;margin:30px 0 8px}h4{font-size:16px;margin:22px 0 6px}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:14px;display:block;overflow-x:auto}th,td{border:1px solid #d6dee7;padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef3f7}
+pre{background:#f5f8fa;border:1px solid #d6dee7;border-radius:8px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.5}code{font-family:'JetBrains Mono',Menlo,Consolas,monospace;font-size:.9em}
+blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid #0d8f83;background:#f2faf9}a{color:#0a6b62}</style></head><body><p><a href='./'>← Interactive site</a> · <a href='reference.md'>Markdown version</a></p><h1>ACH File Intelligence — full reference</h1>
+<p>Single-page edition of https://kapilbhagavatula.github.io/ACH-file-reference/ · generated 2026-11-29</p>
+<blockquote>
+<p><strong>Disclaimer.</strong> Directional reference based on publicly available information about Nacha specifications, including the Nacha ACH Guide for Developers. Not the Nacha Operating Rules and not legal or compliance advice. Content that exists only in the licensed Operating Rules is deliberately not reproduced. Must be reviewed and approved by qualified Nacha experts (e.g., Accredited ACH Professionals, AAPs) before use. The author accepts no responsibility for any use, misuse, error or omission. All examples are fictional.</p>
+</blockquote>
+<p>Source labels in brackets: [PUB] public Nacha guidance; [FED] Federal Reserve public material; [GOV] U.S. government public-domain material (e.g. Treasury Fiscal Service); [REC] common practice, not a Nacha rule; [UNV] unverified interpretation; [ILL] illustrative. Positions are 1-based and inclusive; every record is 94 characters. Field IDs (e.g. BH-07) are stable for citation.</p>
+<h2>Contents</h2>
+<p>Part 1 — Guide (9 chapters) · Part 2 — Record layouts · Part 3 — SEC codes · Part 4 — Codes and values · Part 5 — Batching rules and scenarios · Part 6 — Validation rules · Part 7 — Return and NOC codes · Part 8 — Sources</p>
+<h2>Part 1 — Guide</h2>
+<h2>How an ACH payment moves</h2>
+<p>An ACH payment is an instruction that travels in a file from the Originator's bank, through an ACH Operator, to the Receiver's bank. Every rule in a Nacha file exists to make that journey safe, traceable and reconcilable.</p>
+<h3>The five participants</h3>
+<table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Role</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Originator</strong></td>
+<td>Authorizes the payment</td>
+<td>An employer running payroll; a utility collecting bills</td>
+</tr>
+<tr>
+<td><strong>ODFI</strong> (Originating Depository Financial Institution)</td>
+<td>The Originator's bank; builds and sends files</td>
+<td>The employer's bank</td>
+</tr>
+<tr>
+<td><strong>ACH Operator</strong></td>
+<td>Receives files from ODFIs, sorts entries by receiving bank, delivers new files</td>
+<td>The Federal Reserve (FedACH) or The Clearing House (EPN)</td>
+</tr>
+<tr>
+<td><strong>RDFI</strong> (Receiving Depository Financial Institution)</td>
+<td>The Receiver's bank; posts or returns each entry</td>
+<td>The employee's bank</td>
+</tr>
+<tr>
+<td><strong>Receiver</strong></td>
+<td>The account holder credited or debited</td>
+<td>The employee</td>
+</tr>
+</tbody>
+</table>
+<pre><code>Originator ──▶ ODFI ──file──▶ ACH Operator ──new files──▶ RDFI ──▶ Receiver
+</code></pre>
+<p>The instruction always flows from Originator to Receiver. Money flows the same way for a <strong>credit</strong> (payroll) and the opposite way for a <strong>debit</strong> (a bill collection).</p>
+<blockquote>
+<p><strong>Credit and debit are named from the Receiver's side.</strong> A credit puts money into the Receiver's account; a debit takes money out. That is why a payroll file is a "credit file" even though the employer's money leaves its account. The transaction code on each entry always describes the Receiver's account: <code>22</code> means "credit the Receiver's checking account". [PUB]</p>
+</blockquote>
+<h3>One hop at a time</h3>
+<p>An ODFI does not send a payment directly to each receiving bank. It sends one file to its ACH Operator, and the Operator reads the receiving bank's routing number on every entry, sorts entries from all incoming files, and builds new files for each RDFI. So a bank that consolidates millions of customer payments into a file doesn't need a separate file per destination: the File Header addresses the Operator, and each entry carries its own destination. (More in <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#guide-03-file-header">File Header</a>.)</p>
+<h3>When files move: the processing day</h3>
+<p>The processing schedule is set by the ACH Operators, not by the Nacha Rules. [PUB] An ODFI can transmit throughout the Operator's banking day; the <strong>deadlines</strong> decide which processing run a file makes.</p>
+<p>FedACH's same-day schedule: [FED]</p>
+<table>
+<thead>
+<tr>
+<th>Send by (ET)</th>
+<th>Delivered to RDFIs (target)</th>
+<th>Settles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10:30 a.m.</td>
+<td>12:00 noon</td>
+<td>1:00 p.m., same day</td>
+</tr>
+<tr>
+<td>2:45 p.m.</td>
+<td>4:00 p.m.</td>
+<td>5:00 p.m., same day</td>
+</tr>
+<tr>
+<td>4:45 p.m.</td>
+<td>5:30 p.m.</td>
+<td>6:00 p.m., same day</td>
+</tr>
+</tbody>
+</table>
+<p>Future-dated (next-day) entries use the same deadlines and settle at 8:30 a.m. ET on the effective date. The Fed's banking day for receiving ACH files runs from 3:00 a.m. ET to 2:59 a.m. ET the next calendar day.</p>
+<blockquote>
+<p><strong>Same Day ACH.</strong> An entry settles the same day only if it arrives by a same-day deadline and its effective entry date is today. IAT and ENR entries, and entries over $1,000,000, are not eligible. Same-day files released after the last same-day deadline are processed as next-day items. Returns can use the same-day windows too. [FED]</p>
+<p><strong>In practice.</strong> A bank sending many files a day needs a different File ID Modifier for each file with the same origin, destination and creation date. With A–Z and 0–9 that is 36 files a day, which is the practical ceiling to design around. [REC]</p>
+</blockquote>
+<h2>Anatomy of a Nacha file</h2>
+<p>A Nacha file is plain fixed-width ASCII text. Every line — a <strong>record</strong> — is exactly 94 characters, and the first character says which kind of record it is. There are no delimiters: every field is found purely by its position. [PUB]</p>
+<h3>Six record types, in a fixed order</h3>
+<pre><code>1  File Header
+5    Batch Header       ┐
+6      Entry Detail     │  repeated for each batch
+7      Addenda (opt.)   │
+8    Batch Control      ┘
+9  File Control
+9999…9999  padding
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Record</th>
+<th>How many</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>File Header</td>
+<td>One per file</td>
+<td>Who sent the file, to whom, when</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Company/Batch Header</td>
+<td>One per batch</td>
+<td>The Originator, SEC code, purpose and intended settlement date shared by the batch</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Entry Detail</td>
+<td>One per payment</td>
+<td>Receiver's bank and account, amount, direction, trace number</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Addenda</td>
+<td>Zero or more per entry</td>
+<td>Extra information about the entry directly above it</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Company/Batch Control</td>
+<td>One per batch</td>
+<td>Counts, hash and totals that prove the batch is intact</td>
+</tr>
+<tr>
+<td>9</td>
+<td>File Control</td>
+<td>One per file</td>
+<td>The same proof for the whole file</td>
+</tr>
+</tbody>
+</table>
+<p>Every header has a matching control record, like opening and closing tags. A file can hold many batches from many Originators, and a batch can hold many entries.</p>
+<p><em>Complete sample file: three batches, 20 lines:</em></p>
+<pre><code>101 12345678011234567892611242015A094101SAMPLE BANK            ACME CORP                      
+5220ACME CORP                           1123456789PPDPAYROLL   NOV 25261125   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            1123456780000002
+705PAY PERIOD 11/08-11/21 NET PAY                                                  00010000002
+822000000300164000030000000000000000004437751123456789                         123456780000001
+5225ACME CORP                           1123456789CCDINVOICE   NOV 25261125   1123456780000002
+627053000031501234567        0001250000INV20261188    NORTHWIND SUPPLY LLC    1123456780000003
+705RMR*IV*2026-1188**12500.00\                                                     00010000003
+822500000200053000030000012500000000000000001123456789                         123456780000002
+5225ACME CORP                           1123456789WEBPURCHASE        261125   1123456780000003
+6270440000407700112233       0000008999ORD558812      PRIYA SHAH            S 0123456780000004
+822500000100044000040000000089990000000000001123456789                         123456780000003
+9000003000002000000060026100010000001258999000000443775                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<h3>Four formatting rules that apply everywhere</h3>
+<ol>
+<li><strong>Numeric fields</strong> are unsigned, right-justified and zero-filled. $25.00 in a 10-position amount is <code>0000002500</code> — no decimal point, no comma, no minus sign. Debit or credit comes from the transaction code, never a sign.</li>
+<li><strong>Alphanumeric fields</strong> are left-justified and filled with spaces on the right: <code>ACME CORP</code> in 16 positions is <code>ACME CORP·······</code>.</li>
+<li><strong>Code fields</strong> use uppercase only.</li>
+<li><strong>Blocking:</strong> the total number of records must be a multiple of 10. [PUB]</li>
+</ol>
+<blockquote>
+<p><strong>Watch out: account numbers are alphanumeric.</strong> The DFI Account Number (Entry Detail 13–29) is never zero-filled. A 4-digit account <code>1234</code> is written <code>1234</code> followed by 13 spaces. Adding leading zeros can turn it into a different number the receiving bank doesn't recognize, leading to an R03/R04 return or a change notice. Enter the number exactly as the bank issued it — including any leading zeros that are genuinely part of it — and pad with spaces. [PUB]</p>
+</blockquote>
+<p><em>A 4-digit account number, left-justified:</em></p>
+<pre><code>6220910000191234             0000245050EMP0042        MARIA GARCIA            0123456780000001
+</code></pre>
+<h3>Blocking and padding</h3>
+<p>Records are counted in blocks of ten. If the file doesn't end on a multiple of ten, lines of 94 nines are added <strong>after</strong> the File Control record — never between batches — until it does.</p>
+<ul>
+<li>Every record counts toward the multiple: File Header and File Control included.</li>
+<li>A file already at 10, 20, 30… lines gets no padding; the most ever added is nine lines.</li>
+<li>The File Control's <strong>Block Count</strong> includes the padding (total lines ÷ 10), so the padding is worked out first and the Block Count written afterwards.</li>
+<li>Padding is never included in <strong>Entry/Addenda Count</strong>.</li>
+</ul>
+<blockquote>
+<p><strong>How parsers tell them apart.</strong> The File Control and the padding both start with <code>9</code>. The File Control carries a batch count right after its 9 (<code>9000003…</code>); padding is nines from position 1 to 94. The first type-9 record is the File Control; any all-9 lines after it are filler. [PUB]</p>
+<p><strong>Ask your bank.</strong> Whether each record ends with a line break (CR/LF) after its 94 characters, and how strictly blocking is enforced on files it receives, are set in each ODFI's file specification. [REC]</p>
+</blockquote>
+<h2>File Header (record type 1)</h2>
+<p>The File Header opens every file and works like an envelope: who the file is for, who sent it, and when it was made. It is identical for every SEC code. Because its first three characters are constants — record type <code>1</code> and priority code <code>01</code> — every Nacha file begins with <code>101</code>. [PUB]</p>
+<p><em>File Header:</em></p>
+<pre><code>101 12345678011234567892611242015A094101SAMPLE BANK            ACME CORP                      
+</code></pre>
+<p><strong>File Header</strong> (record type <code>1</code>; applies to ALL)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FH-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 1. 1</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Priority Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 01. 01</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-03</td>
+<td>4–13</td>
+<td>10</td>
+<td>Immediate Destination</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Blank + 9-digit routing number of the file's receiver (your ODFI, or the Fed/ACH Operator). Format: Space + 9-digit routing number (b TTTTAAAAC)</td>
+<td><code>123456780</code></td>
+</tr>
+<tr>
+<td>FH-04</td>
+<td>14–23</td>
+<td>10</td>
+<td>Immediate Origin</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Blank + sender's routing number; many ODFIs ask companies for their 10-character Company ID. Format: Space + 9-digit routing number, or a 10-character ID agreed with the ODFI</td>
+<td><code>123456780</code></td>
+</tr>
+<tr>
+<td>FH-05</td>
+<td>24–29</td>
+<td>6</td>
+<td>File Creation Date</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>YYMMDD. Format: YYMMDD</td>
+<td><code>261125</code></td>
+</tr>
+<tr>
+<td>FH-06</td>
+<td>30–33</td>
+<td>4</td>
+<td>File Creation Time</td>
+<td>Numeric</td>
+<td>Optional</td>
+<td>HHMM, optional. Format: HHMM (24-hour)</td>
+<td><code>2015</code></td>
+</tr>
+<tr>
+<td>FH-07</td>
+<td>34</td>
+<td>1</td>
+<td>File ID Modifier</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>A–Z, 0–9: separates same-day files from the same origin to the same destination. A–Z; 0–9</td>
+<td><code>A</code></td>
+</tr>
+<tr>
+<td>FH-08</td>
+<td>35–37</td>
+<td>3</td>
+<td>Record Size</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 094. 094</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-09</td>
+<td>38–39</td>
+<td>2</td>
+<td>Blocking Factor</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 10. 10</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-10</td>
+<td>40</td>
+<td>1</td>
+<td>Format Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 1. 1</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-11</td>
+<td>41–63</td>
+<td>23</td>
+<td>Immediate Destination Name</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Receiver's name, optional.</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-12</td>
+<td>64–86</td>
+<td>23</td>
+<td>Immediate Origin Name</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Sender's name, optional.</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-13</td>
+<td>87–94</td>
+<td>8</td>
+<td>Reference Code</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Sender's own use, optional.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>Immediate Destination and Origin: one hop, not the final bank</h3>
+<p>The header addresses <strong>the next processor</strong>, not the payments' final banks.</p>
+<ul>
+<li><strong>Immediate Destination (4–13):</strong> a blank, then the 9-digit routing number of whoever receives this file — your ODFI if you are a company sending to your bank, or the ACH Operator if you are a bank sending to the Fed. The leading blank exists because the field is 10 positions and a routing number is 9 digits. Drop it and every later field shifts one position; the file fails validation.</li>
+<li><strong>Immediate Origin (14–23):</strong> a blank and the sender's routing number. Many ODFIs ask a company sending them a file to put its 10-character Company ID here instead — follow your ODFI's specification.</li>
+</ul>
+<p>So a bank that consolidates millions of customers' payments into files throughout the day uses <strong>its own routing number as the Origin and the ACH Operator's as the Destination</strong> in every file, even though each entry goes to a different bank. The receiving bank of each payment is in its Entry Detail (positions 4–12); the Operator sorts entries by that field and builds new files for each RDFI, with itself as Origin.</p>
+<blockquote>
+<p><strong>The Federal Reserve's routing number.</strong> There is no single public value to hard-code. The Fed's guides say only that the Immediate Destination must be the routing number of a Federal Reserve Bank, and the specific number is confirmed through each bank's FedACH arrangement and setup. Take it from your FedACH documentation, your ACH operations team, or positions 4–13 of a current production file. [FED]</p>
+<p><strong>Sending through a processor.</strong> Under a FedACH "Alternate Access" arrangement, a sending point may place the originating bank's routing number in the Immediate Origin instead of its own, with each file specific to that one routing number. [FED]</p>
+</blockquote>
+<h3>Many files a day: the File ID Modifier</h3>
+<p>Each file sent with the same origin, destination and creation date needs a different <strong>File ID Modifier</strong> (position 34): A, B, C … Z, then 0–9 — 36 values per day. FedACH screens incoming files for duplicates using header values (origin, destination, creation date and time, modifier) and, on its modernized platform, file totals, so a repeated modifier can get a legitimate second file held or rejected. [FED]</p>
+<p>A bank sending seven files to the Fed in one day changes only the creation time (30–33), the modifier (34) and, optionally, its own Reference Code (87–94):</p>
+<p><em>Seven File Headers sent to the Fed on one day:</em></p>
+<pre><code>101 FFFFFFFFF 1234567802611250200A094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00001
+101 FFFFFFFFF 1234567802611250600B094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00002
+101 FFFFFFFFF 1234567802611250930C094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00003
+101 FFFFFFFFF 1234567802611251200D094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00004
+101 FFFFFFFFF 1234567802611251430E094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00005
+101 FFFFFFFFF 1234567802611251700F094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00006
+101 FFFFFFFFF 1234567802611252100G094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00007
+</code></pre>
+<p>FFFFFFFFF is a placeholder: the real Federal Reserve routing number comes from each bank's FedACH setup.</p>
+<blockquote>
+<p><strong>What the rest of the line is.</strong> <code>094</code>, <code>10</code> and <code>1</code> (positions 35–40) are constants telling the receiver this is a 94-character, blocked-by-10 Nacha file. The two 23-character names (41–86) are optional and space-filled — <code>FEDERAL RESERVE BANK</code> plus 3 spaces, <code>DIGITAL FIRST BANK</code> plus 5 — and a name longer than 23 characters is cut off. The Reference Code (87–94) is 8 characters for the sender's own tracking, such as an internal file sequence number; the Operator doesn't use it. [PUB]</p>
+</blockquote>
+<h3>Common mistakes</h3>
+<ul>
+<li>Missing the leading blank in Immediate Destination or Origin.</li>
+<li>Reusing a File ID Modifier on the same day.</li>
+<li>Writing the creation date as MMDDYY or YYYYMMDD instead of YYMMDD.</li>
+<li>Using a routing number that fails its check digit (see <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#guide-05-entry-detail">Entry Detail</a>). <code>123456789</code>, for example, is invalid: the check digit for <code>12345678</code> is <code>0</code>.</li>
+</ul>
+<h2>Company/Batch Header (record type 5)</h2>
+<p>A batch is a group of entries that share one Originator, one SEC code, one purpose and one intended settlement date. The Batch Header states those shared facts once, and every entry beneath it inherits them. The layout is the same for every SEC code except IAT. [PUB]</p>
+<p><em>Batch Header — PPD payroll:</em></p>
+<pre><code>5220ACME CORP                           1123456789PPDPAYROLL   NOV 25261125   1123456780000001
+</code></pre>
+<p><strong>Company/Batch Header</strong> (record type <code>5</code>; applies to ALL except IAT)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BH-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 5. 5</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-02</td>
+<td>2–4</td>
+<td>3</td>
+<td>Service Class Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>200 mixed, 220 credits only, 225 debits only. 200 mixed; 220 credits only; 225 debits only</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-03</td>
+<td>5–20</td>
+<td>16</td>
+<td>Company Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Originator's name as the Receiver knows it; shows on statements.</td>
+<td><code>ACME CORP</code></td>
+</tr>
+<tr>
+<td>BH-04</td>
+<td>21–40</td>
+<td>20</td>
+<td>Company Discretionary Data</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Originator/ODFI codes for special handling of the batch.</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-05</td>
+<td>41–50</td>
+<td>10</td>
+<td>Company Identification</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Originator ID assigned by the ODFI.</td>
+<td><code>1123456789</code></td>
+</tr>
+<tr>
+<td>BH-06</td>
+<td>51–53</td>
+<td>3</td>
+<td>Standard Entry Class Code</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>PPD, CCD, WEB, CIE… one per batch. PPD; CCD; WEB; CIE; TEL; CTX; IAT (own header); …</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-07</td>
+<td>54–63</td>
+<td>10</td>
+<td>Company Entry Description</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>The purpose shown to the Receiver. Some payments need a standard word: PAYROLL, PURCHASE, REVERSAL, ACCTVERIFY…</td>
+<td><code>PAYROLL</code></td>
+</tr>
+<tr>
+<td>BH-08</td>
+<td>64–69</td>
+<td>6</td>
+<td>Company Descriptive Date</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Statement date in any format; not used in processing.</td>
+<td><code>NOV 25</code></td>
+</tr>
+<tr>
+<td>BH-09</td>
+<td>70–75</td>
+<td>6</td>
+<td>Effective Entry Date</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>YYMMDD intended settlement banking day. Format: YYMMDD; a valid banking day</td>
+<td><code>261125</code></td>
+</tr>
+<tr>
+<td>BH-10</td>
+<td>76–78</td>
+<td>3</td>
+<td>Settlement Date (Julian)</td>
+<td>Numeric</td>
+<td>Inserted by ACH Operator (leave blank)</td>
+<td>Blank; inserted by the ACH Operator.</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-11</td>
+<td>79</td>
+<td>1</td>
+<td>Originator Status Code</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Refers to the ODFI initiating the entry (Developer Guide wording).</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-12</td>
+<td>80–87</td>
+<td>8</td>
+<td>Originating DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the ODFI routing number; first 8 of every trace number.</td>
+<td><code>12345678</code></td>
+</tr>
+<tr>
+<td>BH-13</td>
+<td>88–94</td>
+<td>7</td>
+<td>Batch Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Ascending within the file; repeated in the Batch Control.</td>
+<td><code>0000001</code></td>
+</tr>
+</tbody>
+</table>
+<h3>When entries can share a batch</h3>
+<p>Entries go in the same batch only when <strong>all four</strong> match: SEC code, Effective Entry Date, Company Identification and Company Entry Description. Change any one and a new batch starts. [PUB] Receiving bank, amount and debit-versus-credit don't matter — a batch freely mixes RDFIs, and Service Class <code>200</code> lets debits and credits share a batch.</p>
+<table>
+<thead>
+<tr>
+<th>A customer's day</th>
+<th>SEC</th>
+<th>Effective date</th>
+<th>Description</th>
+<th>Batch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Payroll to 500 employees</td>
+<td>PPD</td>
+<td>Nov 27</td>
+<td>PAYROLL</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Vendor payments</td>
+<td>CCD</td>
+<td>Nov 27</td>
+<td>INVOICE</td>
+<td>2</td>
+</tr>
+<tr>
+<td>One urgent vendor payment, same day</td>
+<td>CCD</td>
+<td>Nov 25</td>
+<td>INVOICE</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Who does the grouping depends on who builds the file.</strong> A large corporate that sends its bank a Nacha file builds its own batches; the ODFI validates them and may hold or reject them, but rarely regroups. When customers instruct payments through online banking or an API — or a consumer clicks "transfer" — the ODFI's payment system builds the batches and chooses which outbound file and Fed window each goes in, based on effective date, same-day cutoffs, risk holds and its sending schedule. Either way, the ODFI controls the files it sends to the Operator and can combine many customers' batches in one file. [REC]</p>
+<h3>Field by field, in practice</h3>
+<p><strong>Service Class Code (2–4).</strong> <code>220</code> credits only, <code>225</code> debits only, <code>200</code> mixed. It must match the Batch Control. [PUB] Many banks keep credits and debits in separate batches to apply different risk checks. [REC]</p>
+<p><strong>Company Name (5–20).</strong> The name the Receiver sees on their statement — the field names date from ACH's corporate origins, but it means <em>the Originator's name, whoever that is</em>. When a consumer moves money from their bank to their own account elsewhere, the bank usually acts as Originator for the transfer service and uses a label the consumer will recognize (<code>DFB XFER</code> for our fictional Digital First Bank), or puts the consumer's own name there. An unrecognized name is a common trigger for "I didn't authorize this" disputes. [REC]</p>
+<p><strong>Company Discretionary Data (21–40).</strong> Twenty optional characters meaningful only to the Originator and ODFI — a program code, cost center, source-system ID, or a flag for which settlement account to offset. It applies to the whole batch; RDFIs receive it but need not act on it. [PUB]</p>
+<p><strong>Company Identification (41–50).</strong> Identifies the <strong>Originator</strong>, not an account, and is assigned by the ODFI. [PUB] One customer can use one ID across all its accounts, or the ODFI can assign several — to separate business lines (<code>ACME PAYROLL</code> vs <code>ACME BILLING</code>), give debits and credits different limits, or tie each ID to a settlement account. Receivers and their banks commonly block or allow debits by Company ID, so a customer collecting under several IDs may need each one allowed. Many ODFIs build the ID from a leading digit plus the company's tax ID; follow your ODFI's convention. [REC]</p>
+<p><strong>SEC Code (51–53).</strong> One per batch; it decides the rulebook — authorization, return windows and the Entry Detail layout. See <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#sec">SEC codes</a>.</p>
+<p><strong>Company Entry Description (54–63).</strong> The purpose, shown on the Receiver's statement, in 10 characters. Usually the Originator's choice (<code>GAS BILL</code>, <code>INVOICE</code>), but some payments require a standard word: [PUB]</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Required for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PAYROLL</code></td>
+<td>PPD credits for wages, salaries and similar pay — tips, bonuses, commissions, payroll allotments to accounts like HSAs or IRAs. In the first 7 characters; the last 3 are optional (<code>PAYROLL 02</code>). Not pensions, expense reimbursements, tax refunds, dividends or vendor payments. Since March 20, 2026</td>
+</tr>
+<tr>
+<td><code>PURCHASE</code></td>
+<td>Consumer debits for online purchases of physical goods (usually WEB), including recurring goods first bought online and Buy Now Pay Later installments. Not services, rent, utilities, insurance or memberships. Since March 20, 2026</td>
+</tr>
+<tr>
+<td><code>ACCTVERIFY</code></td>
+<td>Micro-Entries used to validate an account</td>
+</tr>
+<tr>
+<td><code>REVERSAL</code></td>
+<td>Batches of reversing entries</td>
+</tr>
+<tr>
+<td><code>HCCLAIMPMT</code></td>
+<td>CCD Health Care EFT payments</td>
+</tr>
+<tr>
+<td><code>AUTOENROLL</code></td>
+<td>ENR automated enrollment batches</td>
+</tr>
+</tbody>
+</table>
+<p>ODFIs are not required to check PAYROLL and PURCHASE usage; RDFIs may use them in fraud monitoring.</p>
+<blockquote>
+<p><strong>Description vs addenda.</strong> The Company Entry Description labels the whole batch ("these are invoice payments"); an addenda record carries the details of one payment ("this one pays invoice 2026-1188"). Ten characters can't hold an invoice number for each of 500 payments — that is why both exist. See <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#guide-07-addenda-returns">Addenda</a>.</p>
+</blockquote>
+<p><strong>Company Descriptive Date (64–69).</strong> A date for the Receiver's statement in any format (<code>NOV 25</code>); not used in processing.</p>
+<p><strong>Effective Entry Date (70–75) vs Settlement Date (76–78).</strong> The Originator sets the Effective Entry Date (YYMMDD), the banking day it wants settlement — not a weekend or Fed holiday. The sender leaves the Settlement Date blank; the ACH Operator fills it with a three-digit Julian day once it knows when settlement will actually happen. An effective date of today, submitted before a same-day deadline, makes the batch Same Day ACH. [PUB]</p>
+<p><strong>Originator Status Code (79).</strong> One character that, in the Developer Guide's words, refers to the ODFI initiating the entry — it describes the bank, not the customer. Use the value your ODFI's file specification gives. [PUB]</p>
+<p><strong>Originating DFI Identification (80–87) and Batch Number (88–94).</strong> The ODFI's 8-digit routing identifier — also the first 8 digits of every trace number in the batch — and an ascending batch number that the Batch Control repeats. A bank with several routing numbers (after a merger, say) can send one file and use different ODFI IDs in different batches.</p>
+<h2>Entry Detail (record type 6)</h2>
+<p>The Entry Detail record is the payment itself: who gets paid, at which bank, how much, and which way the money moves. The layout below is the PPD/CCD layout; WEB and CIE rearrange three fields (see <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#guide-06-core-sec-codes">Core SEC codes</a>). Positions 1–39 and 79–94 are the same for almost every SEC code. [PUB]</p>
+<p><em>Entry Detail — PPD credit:</em></p>
+<pre><code>6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+</code></pre>
+<p><strong>Entry Detail — PPD / CCD layout</strong> (record type <code>6</code>; applies to PPD, CCD)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED_PPD_CCD-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 6.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Transaction Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings… See data/transaction_codes.json</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-03</td>
+<td>4–11</td>
+<td>8</td>
+<td>Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the RDFI routing number; summed into the entry hash.</td>
+<td><code>09100001</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-04</td>
+<td>12</td>
+<td>1</td>
+<td>Check Digit</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>9th digit of the RDFI routing number.</td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-05</td>
+<td>13–29</td>
+<td>17</td>
+<td>DFI Account Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's account number, left-justified, space-filled. Format: Left-justified, space-filled; never zero-pad</td>
+<td><code>4433221100</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-06</td>
+<td>30–39</td>
+<td>10</td>
+<td>Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents, no decimal point. Format: Cents, no decimal point, zero-filled</td>
+<td><code>0000245050</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-07</td>
+<td>40–54</td>
+<td>15</td>
+<td>Individual ID Number / Identification Number</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Originator's reference for the Receiver.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-08</td>
+<td>55–76</td>
+<td>22</td>
+<td>Individual Name / Receiving Company Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's name.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-09</td>
+<td>77–78</td>
+<td>2</td>
+<td>Discretionary Data</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>ODFI/Originator codes.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-10</td>
+<td>79</td>
+<td>1</td>
+<td>Addenda Record Indicator</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0 none, 1 an addenda follows. 0; 1</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-11</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>ODFI 8-digit ID + 7-digit sequence; unique, ascending. Format: ODFI 8-digit ID + 7-digit sequence</td>
+<td><code>123456780000001</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Transaction code: account type and direction</h3>
+<p>The first digit is the account type; the second says what the entry does. Like everything in the entry, it describes the <strong>Receiver's</strong> account. The eight codes Originators use every day are in Nacha's public Developer Guide: [PUB]</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Checking</th>
+<th>Savings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Credit</strong></td>
+<td><strong>22</strong></td>
+<td><strong>32</strong></td>
+</tr>
+<tr>
+<td>Credit prenote</td>
+<td>23</td>
+<td>33</td>
+</tr>
+<tr>
+<td><strong>Debit</strong></td>
+<td><strong>27</strong></td>
+<td><strong>37</strong></td>
+</tr>
+<tr>
+<td>Debit prenote</td>
+<td>28</td>
+<td>38</td>
+</tr>
+</tbody>
+</table>
+<h4>The complete pattern</h4>
+<p>Every transaction code follows the same two-digit logic. The full list below comes from the U.S. Treasury's Fiscal Service data registry, which is public domain, and matches the code tables banks publish for their customers. [GOV]</p>
+<table>
+<thead>
+<tr>
+<th>First digit</th>
+<th>Account</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>Checking (demand)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Savings</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Bank general ledger</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Loan</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Second digit</th>
+<th>Credit</th>
+<th>Debit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Return or NOC (sent back by the RDFI)</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Live entry</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Prenote</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Zero-dollar with remittance data</td>
+<td>4</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>So <strong>26</strong> is a return or NOC for a checking debit, <strong>43</strong> a prenote for a general-ledger credit, <strong>54</strong> a zero-dollar loan credit. A few specifics: [GOV]</p>
+<ul>
+<li><strong>Loan accounts take credits only.</strong> The one loan debit code, 55, is for reversing a credit sent in error; 56 is its return.</li>
+<li><strong>Zero-dollar codes (x4, x9)</strong> carry remittance data with no money, for CCD and CTX (and IAT on the credit side). 24 and 34 are also used by ACK and ATX acknowledgments.</li>
+<li><strong>Prenote codes 23 and 33</strong> are also used by the non-dollar DNE and ENR entries.</li>
+<li><strong>20 and 25</strong> are reserved. <strong>81–88</strong> never appear in payment files: they're accounting records an ACH Operator sends banks in ADV advices.</li>
+</ul>
+<p>Every code, with its meaning, is in the table on the <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#codes">Codes and values</a> page.</p>
+<h3>The routing number and its check digit</h3>
+<p>The RDFI's 9-digit routing number is split: the first 8 digits go in <strong>Receiving DFI Identification</strong> (4–11) and the 9th — the check digit — in position 12. To check it, multiply the first 8 digits by <strong>3, 7, 1, 3, 7, 1, 3, 7</strong>, add the results, and the check digit is whatever brings the sum up to the next multiple of 10.</p>
+<table>
+<thead>
+<tr>
+<th>Digits</th>
+<th>0</th>
+<th>9</th>
+<th>1</th>
+<th>0</th>
+<th>0</th>
+<th>0</th>
+<th>0</th>
+<th>1</th>
+<th>Sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>× weight</td>
+<td>3</td>
+<td>7</td>
+<td>1</td>
+<td>3</td>
+<td>7</td>
+<td>1</td>
+<td>3</td>
+<td>7</td>
+<td></td>
+</tr>
+<tr>
+<td>=</td>
+<td>0</td>
+<td>63</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>7</td>
+<td><strong>71</strong> → check digit <strong>9</strong> → <code>091000019</code></td>
+</tr>
+</tbody>
+</table>
+<p>The 8-digit part is also what the <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#guide-08-controls">Entry Hash</a> adds up.</p>
+<h3>Account number and amount</h3>
+<ul>
+<li><strong>DFI Account Number (13–29):</strong> 17 alphanumeric positions, left-justified, spaces after. Keep hyphens and genuine leading zeros exactly as the RDFI issued them; never zero-pad.</li>
+<li><strong>Amount (30–39):</strong> cents, no decimal point. <code>$2,450.50</code> → <code>0000245050</code>. The field's maximum is $99,999,999.99; Same Day ACH separately caps entries at $1,000,000.</li>
+</ul>
+<h3>Trace numbers: unique across batches</h3>
+<p>The ODFI gives every entry a 15-digit <strong>trace number</strong>: its 8-digit routing identifier (the Batch Header's positions 80–87) plus a 7-digit sequence. The sequence must be unique and ascend within the batch. [PUB] In practice it <strong>keeps counting across batches</strong> rather than restarting, so the 4th entry of batch 1 and the 4th entry of batch 2 never collide: [REC]</p>
+<pre><code>Batch 1                         Batch 2
+entry 1 → 12345678 0000001      entry 1 → 12345678 0000005
+entry 4 → 12345678 0000004      entry 4 → 12345678 0000008
+</code></pre>
+<ul>
+<li>Addenda don't use up a sequence number; they repeat their entry's last 7 digits in positions 88–94.</li>
+<li>With a day-long counter, the third file of the day might start at <code>…0004501</code>. Every number is still unique and ascending.</li>
+<li>Uniqueness matters because returns and change notices identify the payment <strong>only</strong> by its original trace number.</li>
+<li>Seven digits allow 9,999,999 entries per ODFI ID; very high-volume banks reset the counter daily (and match returns on trace plus date) or spread volume across routing numbers.</li>
+</ul>
+<h3>Prenotes</h3>
+<p>A prenotification is a zero-dollar entry (codes 23, 28, 33, 38) that tests the routing and account number before real money moves; if the details are wrong, nothing settles. Nacha's developer guidance: send a prenote at least three business days before the first live entry, and again whenever the account number or financial institution changes. [PUB]</p>
+<blockquote>
+<p><strong>Addenda indicator (79).</strong> <code>1</code> if a type-7 record follows the entry, <code>0</code> if not. A mismatch is a format error, and the Batch Control's entry/addenda count won't reconcile.</p>
+</blockquote>
+<h2>PPD, CCD, WEB and CIE</h2>
+<p>The SEC code in the Batch Header (51–53) is the batch's rulebook. It tells every bank whether the Receiver is a consumer or a business, how the payment was authorized, and which Entry Detail layout to read. These four codes share one 94-character skeleton and are covered here in full; everything below comes from Nacha's public developer guidance. [PUB]</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PPD</th>
+<th>CCD</th>
+<th>WEB</th>
+<th>CIE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>Prearranged Payment and Deposit</td>
+<td>Corporate Credit or Debit</td>
+<td>Internet-Initiated / Mobile Entry</td>
+<td>Customer Initiated Entry</td>
+</tr>
+<tr>
+<td>Receiver</td>
+<td>Consumer</td>
+<td>Business</td>
+<td>Consumer</td>
+<td>Biller (a business)</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Credit or debit</td>
+<td>Credit or debit</td>
+<td>Debits; credits only person-to-person</td>
+<td>Credit only</td>
+</tr>
+<tr>
+<td>Authorization (Developer Guide)</td>
+<td>Obtained in writing; direct deposit may be oral or non-written</td>
+<td>Agreement required for transfers between companies</td>
+<td>Debits authorized over the internet or a wireless network, which may be "similarly authenticated"; P2P credits need no Receiver authorization</td>
+<td>Presumed agreement between consumer and company or paying agent</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Payroll, recurring bill debits</td>
+<td>Vendor payments, cash concentration, disbursement accounts</td>
+<td>E-commerce, P2P apps</td>
+<td>Paying a utility from your bank's bill pay</td>
+</tr>
+<tr>
+<td>Addenda</td>
+<td>0 or 1 (PPD+)</td>
+<td>0 or 1 (CCD+)</td>
+<td>0 or 1</td>
+<td>0 or 1</td>
+</tr>
+<tr>
+<td>Layout difference</td>
+<td>Baseline</td>
+<td>Fields 7–8 renamed</td>
+<td>77–78 = Payment Type Code</td>
+<td>Name and ID swap places and sizes</td>
+</tr>
+</tbody>
+</table>
+<h3>PPD — Prearranged Payment and Deposit</h3>
+<p>The consumer workhorse: single or recurring consumer credits and debits. Credits cover payroll, pensions and refunds; debits are collections the consumer authorized in advance, such as an insurance premium or mortgage payment. Positions 40–54 hold the Individual Identification Number (an employee or customer number — not an SSN, since Receivers can see it) and 55–76 the Individual Name. Wage credits must use <code>PAYROLL</code>.</p>
+<h3>CCD — Corporate Credit or Debit</h3>
+<p>Business to business: single or recurring corporate credits and debits for vendor payments, cash concentration, and payroll or other disbursement accounts. Same positions as PPD, different names: <strong>Identification Number</strong> (40–54) and <strong>Receiving Company Name</strong> (55–76). With one 05 addenda it's called <strong>CCD+</strong>, carrying remittance such as an invoice reference — or, for tax payments, the TXP convention, which is set by each taxing agency rather than by an official SEC code. Health-care claim payments use the description <code>HCCLAIMPMT</code>.</p>
+<h3>WEB — Internet-Initiated / Mobile Entry</h3>
+<p>Consumer payments authorized online or in an app.</p>
+<p><em>Entry Detail — WEB debit:</em></p>
+<pre><code>6270440000407700112233       0000008999ORD558812      PRIYA SHAH            S 0123456780000004
+</code></pre>
+<p><strong>Entry Detail — WEB layout</strong> (record type <code>6</code>; applies to WEB)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED_WEB-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 6.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Transaction Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings… See data/transaction_codes.json</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>ED_WEB-03</td>
+<td>4–11</td>
+<td>8</td>
+<td>Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the RDFI routing number; summed into the entry hash.</td>
+<td><code>09100001</code></td>
+</tr>
+<tr>
+<td>ED_WEB-04</td>
+<td>12</td>
+<td>1</td>
+<td>Check Digit</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>9th digit of the RDFI routing number.</td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>ED_WEB-05</td>
+<td>13–29</td>
+<td>17</td>
+<td>DFI Account Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's account number, left-justified, space-filled. Format: Left-justified, space-filled; never zero-pad</td>
+<td><code>4433221100</code></td>
+</tr>
+<tr>
+<td>ED_WEB-06</td>
+<td>30–39</td>
+<td>10</td>
+<td>Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents, no decimal point. Format: Cents, no decimal point, zero-filled</td>
+<td><code>0000245050</code></td>
+</tr>
+<tr>
+<td>ED_WEB-07</td>
+<td>40–54</td>
+<td>15</td>
+<td>Individual Identification Number</td>
+<td>Alphanumeric</td>
+<td>Conditional</td>
+<td>Optional on debits; on P2P credits, the sending consumer's name.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-08</td>
+<td>55–76</td>
+<td>22</td>
+<td>Individual Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's name.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-09</td>
+<td>77–78</td>
+<td>2</td>
+<td>Payment Type Code</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>R recurring, S single entry.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-10</td>
+<td>79</td>
+<td>1</td>
+<td>Addenda Record Indicator</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0 none, 1 an addenda follows. 0; 1</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-11</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>ODFI 8-digit ID + 7-digit sequence; unique, ascending. Format: ODFI 8-digit ID + 7-digit sequence</td>
+<td><code>123456780000001</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Payment Type Code (77–78)</strong> replaces Discretionary Data: <code>R</code> recurring, <code>S</code> single.</li>
+<li><strong>Debits</strong> are authorized over the internet or a wireless network (oral authorization by phone is a different code). An electronic authorization can meet the "in writing" requirement when it is displayed for the consumer to read, clearly identified as an authorization, and written in plain terms.</li>
+<li><strong>Credits</strong> are person-to-person transfers only, and positions 40–54 must then identify the consumer who sent the money.</li>
+<li>Online purchases of physical goods must use <code>PURCHASE</code>.</li>
+</ul>
+<h3>CIE — Customer Initiated Entry</h3>
+<p>The reverse of most consumer payments: <strong>the consumer starts it</strong>, by telling a bill-payment service provider (often their own bank's bill pay) to pay a biller. It's always a credit, sent to a business.</p>
+<p><em>CIE batch header and entry:</em></p>
+<pre><code>5220BILLPAY SVC                         1987654321CIEBILL PMT        261125   1123456780000001
+6220610000521000200030       0000015475SHAH PRIYA     4417-0098-2231          0123456780000001
+</code></pre>
+<p><strong>Entry Detail — CIE layout</strong> (record type <code>6</code>; applies to CIE)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED_CIE-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 6.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Transaction Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings… See data/transaction_codes.json</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>ED_CIE-03</td>
+<td>4–11</td>
+<td>8</td>
+<td>Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the RDFI routing number; summed into the entry hash.</td>
+<td><code>09100001</code></td>
+</tr>
+<tr>
+<td>ED_CIE-04</td>
+<td>12</td>
+<td>1</td>
+<td>Check Digit</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>9th digit of the RDFI routing number.</td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>ED_CIE-05</td>
+<td>13–29</td>
+<td>17</td>
+<td>DFI Account Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's account number, left-justified, space-filled. Format: Left-justified, space-filled; never zero-pad</td>
+<td><code>4433221100</code></td>
+</tr>
+<tr>
+<td>ED_CIE-06</td>
+<td>30–39</td>
+<td>10</td>
+<td>Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents, no decimal point. Format: Cents, no decimal point, zero-filled</td>
+<td><code>0000245050</code></td>
+</tr>
+<tr>
+<td>ED_CIE-07</td>
+<td>40–54</td>
+<td>15</td>
+<td>Individual Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>The consumer paying (only 15 characters).</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-08</td>
+<td>55–76</td>
+<td>22</td>
+<td>Individual Identification Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Consumer's ID with the biller, e.g. account number on the bill.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-09</td>
+<td>77–78</td>
+<td>2</td>
+<td>Discretionary Data</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>ODFI/Originator codes.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-10</td>
+<td>79</td>
+<td>1</td>
+<td>Addenda Record Indicator</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0 or 1. 0; 1</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-11</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>ODFI 8-digit ID + 7-digit sequence; unique, ascending. Format: ODFI 8-digit ID + 7-digit sequence</td>
+<td><code>123456780000001</code></td>
+</tr>
+</tbody>
+</table>
+<p>The name and ID <strong>swap places and sizes</strong>: the consumer's name moves to 40–54 and shrinks to 15 characters; the Individual Identification Number moves to 55–76 and grows to 22 — room for the consumer's <strong>account number with the biller</strong>, which is how the utility knows whose bill was paid. A bill-pay system that builds CIE entries with the PPD layout puts the name where the biller expects the account number, and the payment can't be applied.</p>
+<h3>WEB or CIE? Pull versus push</h3>
+<p>Both start with a consumer online, but they run in opposite directions.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>WEB debit</th>
+<th>WEB credit (P2P)</th>
+<th>CIE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consumer's action</td>
+<td>Lets a merchant or biller <strong>pull</strong> money</td>
+<td>Tells an app to <strong>push</strong> money to a person</td>
+<td>Tells their bank's bill pay to <strong>push</strong> money to a biller</td>
+</tr>
+<tr>
+<td>Originator</td>
+<td>Merchant or biller</td>
+<td>P2P provider, for the consumer</td>
+<td>Consumer, through the bill-pay provider</td>
+</tr>
+<tr>
+<td>Receiver</td>
+<td>The consumer</td>
+<td>Another consumer</td>
+<td>The biller</td>
+</tr>
+<tr>
+<td>Sending bank</td>
+<td>Merchant's bank</td>
+<td>P2P provider's bank</td>
+<td>Consumer's bank or bill-pay provider</td>
+</tr>
+</tbody>
+</table>
+<p>Paying the electric bill <strong>on the utility's website</strong> (you enter your bank details; the utility debits you) is a WEB debit. Paying the same bill <strong>from your bank's bill pay</strong> (your bank pushes a credit to the utility) is a CIE. The risk sits in different places: with a WEB debit the merchant pulled the money, so it carries the risk of the consumer disputing the debit; with a CIE the consumer pushed it, so disputes run through the bill-pay provider. [REC]</p>
+<blockquote>
+<p><strong>Is CIE only for bill payments?</strong> The Developer Guide describes CIE as a consumer-initiated credit through a bill payment service provider to pay bills. A person paying another <strong>person</strong> is a WEB credit; a business paying a business is CCD. [PUB]</p>
+<p><strong>A consumer pays a business outside bill pay</strong> — for example, adding a contractor as a payee and sending an ACH. This sits outside the Developer Guide's description of CIE, and the account details alone don't reveal whether the payee's account is a business or a personal one. Banks usually settle the classification in product design (asking "business or person?" when the payee is added) and confirm it with their Nacha experts. [UNV]</p>
+</blockquote>
+<h3>Choosing the code</h3>
+<ol>
+<li>The Receiver is a business → <strong>CCD</strong>.</li>
+<li>A consumer pushes a credit to a biller through bill pay → <strong>CIE</strong>.</li>
+<li>A consumer authorized a debit online or in an app → <strong>WEB</strong> debit; consumer-to-consumer push → <strong>WEB</strong> credit.</li>
+<li>Pre-arranged with a consumer some other way (a paper form, an employer setup) → <strong>PPD</strong>.</li>
+</ol>
+<h2>Addenda, returns and change notices</h2>
+<p>The type 7 record carries additional information about a payment. This chapter covers the 05 addenda an Originator sends with PPD, CCD, WEB and CIE entries, and the two addenda banks use to send exceptions back: type 99 for returns and type 98 for Notifications of Change. The 98 and 99 layouts come from Nacha's public ISO 20022 guide to mapping returns and NOCs (August 2023). [PUB]</p>
+<h3>The 05 addenda</h3>
+<p>An addenda belongs to the <strong>one entry directly above it</strong> — never to the batch. Three things tie it to that entry: it sits immediately beneath it, the entry's position 79 is <code>1</code>, and the addenda's positions 88–94 repeat the last 7 digits of the entry's trace number. Information about the whole batch goes in the Batch Header instead; there is no batch-level addenda. [PUB]</p>
+<p><em>Entry with its 05 addenda:</em></p>
+<pre><code>6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            1123456780000002
+705PAY PERIOD 11/08-11/21 NET PAY                                                  00010000002
+</code></pre>
+<p><strong>Addenda — type 05 (payment related information)</strong> (record type <code>7</code>; applies to PPD, CCD, WEB, CIE)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD05-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 7.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Addenda Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>05 payment information. 05</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-03</td>
+<td>4–83</td>
+<td>80</td>
+<td>Payment Related Information</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Free text or a standard format (X12, TXP, 835 TRN).</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-04</td>
+<td>84–87</td>
+<td>4</td>
+<td>Addenda Sequence Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0001 for the single addenda on PPD/CCD/WEB/CIE. 0001 for PPD/CCD/WEB/CIE</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-05</td>
+<td>88–94</td>
+<td>7</td>
+<td>Entry Detail Sequence Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Last 7 digits of the related entry's trace number.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>PPD, CCD, WEB and CIE allow at most one addenda per entry, so the sequence number is <code>0001</code>. For these codes the addenda type code (positions 2–3) is always <code>05</code>. [PUB]</p>
+<p><strong>What goes in the 80 characters.</strong> Free text, or a standard format agreed between the parties:</p>
+<ul>
+<li><strong>B2B remittance (CCD+):</strong> an invoice reference so the vendor can apply the cash, often written as an X12 segment such as <code>RMR*IV*2026-1188**12500.00\</code>.</li>
+<li><strong>Tax payments:</strong> many taxing agencies accept ACH payments carrying a TXP addenda — a convention set by each agency, not an official SEC code. [PUB]</li>
+<li><strong>Consumer payments (PPD or WEB):</strong> a policy, loan or utility account number, a pay period, or an order number.</li>
+</ul>
+<blockquote>
+<p><strong>Description vs addenda.</strong> The Company Entry Description labels the whole batch in 10 characters ("these are invoice payments"); the addenda carries the details of one payment in 80 ("this one pays invoice 2026-1188"). Ten characters can't hold an invoice number for each of 500 payments — that is why both exist.</p>
+</blockquote>
+<h3>Returns</h3>
+<p>When a receiving bank (RDFI) can't or won't post an entry, it <strong>returns</strong> it to the originating bank (ODFI) with a <strong>return reason code</strong> explaining why. The return is matched to the original payment by its original trace number — which is why every trace number must be unique. [REC]</p>
+<p>The reason code is the part most teams work with day to day. Choosing between the account-related codes, using Nacha's own titles: [PUB]</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Code</th>
+<th>Nacha title</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The number looks valid but the bank has no such account</td>
+<td>R03</td>
+<td>No Account / Unable to Locate Account</td>
+</tr>
+<tr>
+<td>The number can't be valid (wrong length or format)</td>
+<td>R04</td>
+<td>Invalid Account Number Structure</td>
+</tr>
+<tr>
+<td>The account existed but is closed</td>
+<td>R02</td>
+<td>Account Closed</td>
+</tr>
+<tr>
+<td>Not enough money</td>
+<td>R01</td>
+<td>Insufficient funds</td>
+</tr>
+<tr>
+<td>The consumer says they never authorized the debit</td>
+<td>R10</td>
+<td>Customer Advises Originator is Not Known to Receiver and/or Originator is Not Authorized by Receiver to Debit Receiver's Account</td>
+</tr>
+</tbody>
+</table>
+<p>Nacha monitors how often each Originator's entries come back; for example, its administrative return rate level of 3.0% covers R02, R03 and R04. [PUB]</p>
+<p>All 70 return reason codes, with Nacha's official titles and grouped by category, are on the <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#returns">Return and NOC codes</a> page.</p>
+<h4>How a return entry is built</h4>
+<p>A return is a new entry, sent by the RDFI, that copies the original and changes only what's needed to send it back. Per Nacha's public mapping guide, every field stays as it was in the original <strong>unless</strong> listed here: [PUB]</p>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batch Header</td>
+<td>Originating DFI Identification (80–87) becomes the returning bank's routing number; Originator Status Code (79) reflects the returning bank; it assigns its own Batch Number (88–94)</td>
+</tr>
+<tr>
+<td>Entry Detail</td>
+<td>Transaction Code (2–3) changes to the matching return code (see below); Receiving DFI Identification and Check Digit (4–12) become the <strong>original ODFI</strong>, so the return is routed back; the returning bank assigns a new Trace Number (80–94)</td>
+</tr>
+<tr>
+<td>Addenda</td>
+<td>A type 99 addenda is added, carrying the return reason code, the <strong>original</strong> trace number and the original RDFI</td>
+</tr>
+</tbody>
+</table>
+<p>Everything else — SEC code, Company Name and ID, Company Entry Description, account number, amount, name and ID — is copied from the original, so the Originator recognizes its own payment. Because the batch header is copied, a returned PPD entry comes back in a PPD batch. [PUB]</p>
+<p><strong>Which transaction code a return uses.</strong> Change the second digit of the original code to 1 for a credit or 6 for a debit; the account digit stays the same: [GOV]</p>
+<table>
+<thead>
+<tr>
+<th>Original entry</th>
+<th>Original codes</th>
+<th>Return or NOC code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checking credit</td>
+<td>22, 23, 24</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Checking debit</td>
+<td>27, 28, 29</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Savings credit</td>
+<td>32, 33, 34</td>
+<td>31</td>
+</tr>
+<tr>
+<td>Savings debit</td>
+<td>37, 38, 39</td>
+<td>36</td>
+</tr>
+<tr>
+<td>General-ledger credit / debit</td>
+<td>42–44 / 47–49</td>
+<td>41 / 46</td>
+</tr>
+<tr>
+<td>Loan credit / debit</td>
+<td>52–54 / 55</td>
+<td>51 / 56</td>
+</tr>
+</tbody>
+</table>
+<p>The same codes are used for NOCs. Here is a complete return of the first payroll credit from the sample file — code 22 becomes 21, and positions 4–12 now point back to the original ODFI:</p>
+<p><em>Return of the first payroll entry (R03): entry detail and type 99 addenda:</em></p>
+<pre><code>6211234567804433221100       0000245050EMP0042        MARIA GARCIA            1091000010000001
+799R03123456780000001      09100001                                            091000010000001
+</code></pre>
+<p>The entry is copied from the original except: transaction code 22 → 21 (return of a checking credit), positions 4–12 now hold the original ODFI (12345678 + check digit), and the returning bank's own trace number. Positions 80–94 of the addenda show the return entry's own trace number, as bank file specifications commonly do; Nacha's public mapping guide shows this field as 'leave blank'. Confirm with your ACH processor.</p>
+<p><strong>Addenda — type 99 (return)</strong> (record type <code>7</code>; applies to Return entries)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD99-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>Always 7. 7</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Addenda Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>99 identifies a return addenda. 99</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-03</td>
+<td>4–6</td>
+<td>3</td>
+<td>Return Reason Code</td>
+<td>Alphanumeric</td>
+<td>Mandatory</td>
+<td>Why the entry is being returned, e.g. R01, R03. Titles are on the Return and NOC codes page.</td>
+<td><code>R03</code></td>
+</tr>
+<tr>
+<td>AD99-04</td>
+<td>7–21</td>
+<td>15</td>
+<td>Original Entry Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>The trace number of the entry being returned, copied from the original. This is what matches the return to the payment.</td>
+<td><code>091000010000001</code></td>
+</tr>
+<tr>
+<td>AD99-05</td>
+<td>22–27</td>
+<td>6</td>
+<td>Date of Death</td>
+<td>Numeric</td>
+<td>Optional</td>
+<td>YYMMDD; used only when the return reason concerns a deceased account holder, otherwise blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-06</td>
+<td>28–35</td>
+<td>8</td>
+<td>Original Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the routing number the original entry was sent to (the returning bank).</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-07</td>
+<td>36–79</td>
+<td>44</td>
+<td>Addenda Information</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Free-form information from the returning institution.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-08</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>In Nacha's public ISO 20022 mapping guide this field is shown as "leave blank" (not carried into the ISO message). Bank file specifications commonly show the return or NOC entry's own trace number here; confirm with your ACH processor.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Matching a return.</strong> The ODFI matches on the Original Entry Trace Number (positions 7–21), not on the return's own trace number. That is why every trace number an ODFI sends must be unique. [REC]</p>
+<p><strong>Dishonored and contested returns.</strong> An ODFI can dishonor a return that was sent wrongly (codes R61–R70), and the RDFI can contest that (R71–R77). Their titles are on the Return and NOC codes page; their record layouts aren't in Nacha's free material, so they aren't covered here.</p>
+<h3>Notifications of Change</h3>
+<p>A <strong>Notification of Change (NOC)</strong> means the payment <strong>posted</strong>, but some of the information was wrong: the RDFI tells the ODFI what to correct before the next payment. Each NOC carries a <strong>change code</strong> — C01 for an incorrect account number, C02 for an incorrect routing number, C05 for an incorrect transaction code, and so on. The full list with Nacha's titles is on the <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#returns">Return and NOC codes</a> page. Originators should update their records before sending more entries to that account. [PUB]</p>
+<p>An automated NOC travels as a <strong>COR</strong> entry (the SEC code for Notifications of Change and refused NOCs). Its entry detail has the same layout as a PPD or CCD entry, uses the return/NOC transaction code (21, 26, 31, 36…), and moves no money: a non-zero amount on a NOC is an error under return code R19. The correction itself is in a type 98 addenda: [PUB]</p>
+<p><em>NOC addenda (type 98) — C01, corrected account number:</em></p>
+<pre><code>798C01123456780000001      091000011234567890                                  091000010000002
+</code></pre>
+<p>The corrected account number sits left-justified in positions 36–64.</p>
+<p><strong>Addenda — type 98 (Notification of Change)</strong> (record type <code>7</code>; applies to NOC (COR) entries)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD98-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>Always 7. 7</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Addenda Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>98 identifies a Notification of Change addenda. 98</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-03</td>
+<td>4–6</td>
+<td>3</td>
+<td>Change Code</td>
+<td>Alphanumeric</td>
+<td>Mandatory</td>
+<td>What needs correcting, e.g. C01 (account number), C02 (routing number). Titles are on the Return and NOC codes page.</td>
+<td><code>C01</code></td>
+</tr>
+<tr>
+<td>AD98-04</td>
+<td>7–21</td>
+<td>15</td>
+<td>Original Entry Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>The trace number of the entry the change refers to, copied from the original.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-05</td>
+<td>22–27</td>
+<td>6</td>
+<td>Reserved</td>
+<td>Alphanumeric</td>
+<td>n/a</td>
+<td>Leave blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-06</td>
+<td>28–35</td>
+<td>8</td>
+<td>Original Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the routing number the original entry was sent to.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-07</td>
+<td>36–64</td>
+<td>29</td>
+<td>Corrected Data</td>
+<td>Alphanumeric</td>
+<td>Mandatory</td>
+<td>The correct information (for example the right account number), left-justified. What goes here depends on the change code.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-08</td>
+<td>65–79</td>
+<td>15</td>
+<td>Reserved</td>
+<td>Alphanumeric</td>
+<td>n/a</td>
+<td>Leave blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-09</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>In Nacha's public ISO 20022 mapping guide this field is shown as "leave blank" (not carried into the ISO message). Bank file specifications commonly show the return or NOC entry's own trace number here; confirm with your ACH processor.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The Corrected Data field (36–64)</strong> holds only what's changing — for C01 the right account number, for C02 the right routing number. Change codes that correct several things at once put them side by side in this field; check your bank's specification for the exact arrangement.</p>
+<h3>A file is only half the picture</h3>
+<p>Sending, returning and correcting payments involves timing, liability and operational rules that sit outside the file format. Those are governed by the Nacha Operating Rules and each bank's agreements, and should be confirmed with qualified Nacha experts (for example, Accredited ACH Professionals).</p>
+<h2>Controls: Batch Control, File Control and padding</h2>
+<p>Control records are checksums written in plain text. Whoever receives a file recounts the entries, re-adds the dollars and recomputes the hash; if anything disagrees, the batch or the whole file is rejected. They are how a single dropped, duplicated or altered record gets caught. [PUB]</p>
+<h3>Batch Control (type 8)</h3>
+<p><em>Batch Control — batch 1:</em></p>
+<pre><code>822000000300164000030000000000000000004437751123456789                         123456780000001
+</code></pre>
+<p><strong>Company/Batch Control</strong> (record type <code>8</code>; applies to ALL)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BC-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 8.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-02</td>
+<td>2–4</td>
+<td>3</td>
+<td>Service Class Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-03</td>
+<td>5–10</td>
+<td>6</td>
+<td>Entry/Addenda Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Type 6 + type 7 records in the batch.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-04</td>
+<td>11–20</td>
+<td>10</td>
+<td>Entry Hash</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Sum of 8-digit RDFI IDs, rightmost 10 digits.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-05</td>
+<td>21–32</td>
+<td>12</td>
+<td>Total Debit Entry Dollar Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-06</td>
+<td>33–44</td>
+<td>12</td>
+<td>Total Credit Entry Dollar Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-07</td>
+<td>45–54</td>
+<td>10</td>
+<td>Company Identification</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-08</td>
+<td>55–73</td>
+<td>19</td>
+<td>Message Authentication Code</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Optional, usually blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-09</td>
+<td>74–79</td>
+<td>6</td>
+<td>Reserved</td>
+<td>Blank</td>
+<td>Reserved (blank)</td>
+<td>Blanks.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-10</td>
+<td>80–87</td>
+<td>8</td>
+<td>Originating DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-11</td>
+<td>88–94</td>
+<td>7</td>
+<td>Batch Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>This control closes batch 1 of the sample file: 2 entries plus 1 addenda (<code>000003</code>), a hash of <code>0016400003</code>, no debits and $4,437.75 of credits. It repeats the header's Service Class Code, Company ID, ODFI ID and Batch Number so it can be matched to its header; the Company Entry Description appears only in the header.</p>
+<h3>File Control (type 9)</h3>
+<p><em>File Control:</em></p>
+<pre><code>9000003000002000000060026100010000001258999000000443775                                       
+</code></pre>
+<p><strong>File Control</strong> (record type <code>9</code>; applies to ALL)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FC-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 9.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-02</td>
+<td>2–7</td>
+<td>6</td>
+<td>Batch Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Number of batches.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-03</td>
+<td>8–13</td>
+<td>6</td>
+<td>Block Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>All lines incl. padding ÷ 10.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-04</td>
+<td>14–21</td>
+<td>8</td>
+<td>Entry/Addenda Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>All type 6 + 7 records.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-05</td>
+<td>22–31</td>
+<td>10</td>
+<td>Entry Hash</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Sum of batch hashes, rightmost 10 digits.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-06</td>
+<td>32–43</td>
+<td>12</td>
+<td>Total Debit Entry Dollar Amount in File</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-07</td>
+<td>44–55</td>
+<td>12</td>
+<td>Total Credit Entry Dollar Amount in File</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-08</td>
+<td>56–94</td>
+<td>39</td>
+<td>Reserved</td>
+<td>Blank</td>
+<td>Reserved (blank)</td>
+<td>Blanks.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3>The Entry Hash</h3>
+<p>Add up the 8-digit <strong>Receiving DFI Identification</strong> (Entry Detail 4–11) of every entry — not addenda — and keep the <strong>rightmost 10 digits</strong>. The file's hash is the sum of the batch hashes, truncated the same way.</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>SEC</th>
+<th>RDFI ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maria Garcia</td>
+<td>PPD</td>
+<td>09100001</td>
+</tr>
+<tr>
+<td>James Okafor</td>
+<td>PPD</td>
+<td>07300002</td>
+</tr>
+<tr>
+<td>Northwind Supply</td>
+<td>CCD</td>
+<td>05300003</td>
+</tr>
+<tr>
+<td>Priya Shah</td>
+<td>WEB</td>
+<td>04400004</td>
+</tr>
+<tr>
+<td><strong>File hash</strong></td>
+<td></td>
+<td><strong>26100010 → <code>0026100010</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p>Overflow is normal: a 12-digit sum such as <code>123456789012</code> becomes <code>3456789012</code>. Summing routing numbers is a cheap way to catch a dropped, duplicated or misrouted entry — change any entry's RDFI and the hash changes.</p>
+<h3>What gets counted where</h3>
+<table>
+<thead>
+<tr>
+<th>Count</th>
+<th>Includes</th>
+<th>Excludes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entry/Addenda Count</td>
+<td>Type 6 and type 7 records</td>
+<td>Headers, controls, padding</td>
+</tr>
+<tr>
+<td>Debit and credit totals</td>
+<td>Amounts in cents, by transaction-code side (Receiver's view); prenotes add $0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Block Count</td>
+<td><strong>Every</strong> line, padding included, ÷ 10</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>A file with 23 records before padding becomes 30 lines: Block Count <code>000003</code> (blocks of 10, not lines). Padding goes <strong>after</strong> the File Control, so the padding is worked out first and the Block Count written afterwards.</p>
+<h3>Balanced and unbalanced files</h3>
+<ul>
+<li><strong>Unbalanced</strong> (most common for corporate files): only the Originator's payments are in the file; the ODFI books the offsetting entry to the Originator's account internally.</li>
+<li><strong>Balanced:</strong> the offset is an entry <strong>inside</strong> the file — for example, a payroll file ending with a <code>27</code> debit to the employer's own account equal to all the credits — so total debits equal total credits. For that one entry the employer is the Receiver.</li>
+</ul>
+<p>The ODFI decides which it accepts. [REC]</p>
+<h2>Other SEC codes</h2>
+<p>Nacha defines 23 SEC codes. Its public developer guide calls twelve of them commonly used; the other eleven are specialized or non-monetary (the full list is defined in Nacha's public March 2025 Request for Comment). Four — PPD, CCD, WEB and CIE — are covered in detail in this reference. The other nineteen are described below by what they are for only. [PUB]</p>
+<p>All of them share the same File Header, Batch Header (except IAT), Batch Control, File Control and padding described in this guide.</p>
+<h4>The other commonly used codes</h4>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ARC</td>
+<td>Accounts Receivable Entry</td>
+<td>A single debit that converts an eligible bill-payment check received by mail, at a lockbox, or in person</td>
+</tr>
+<tr>
+<td>BOC</td>
+<td>Back Office Conversion</td>
+<td>A single debit based on a check taken at the point of purchase or a manned bill-payment location, converted later in back-office processing</td>
+</tr>
+<tr>
+<td>CTX</td>
+<td>Corporate Trade Exchange</td>
+<td>Single or recurring business credits or debits that need extensive remittance: an entry can carry up to 9,999 addenda records, often used between trading partners</td>
+</tr>
+<tr>
+<td>IAT</td>
+<td>International ACH Transaction</td>
+<td>Any entry involving a financial agency's office outside U.S. territorial jurisdiction; not eligible for Same Day ACH</td>
+</tr>
+<tr>
+<td>POP</td>
+<td>Point of Purchase</td>
+<td>A single debit based on a check provided at a point of purchase or manned bill-payment location</td>
+</tr>
+<tr>
+<td>POS</td>
+<td>Point of Sale</td>
+<td>A debit initiated at an electronic terminal using a merchant-issued card or access device</td>
+</tr>
+<tr>
+<td>RCK</td>
+<td>Re-presented Check Entry</td>
+<td>A single debit that re-presents a check returned for insufficient or uncollected funds</td>
+</tr>
+<tr>
+<td>TEL</td>
+<td>Telephone-Initiated Entry</td>
+<td>A single or recurring consumer debit authorized orally by telephone; no addenda allowed</td>
+</tr>
+</tbody>
+</table>
+<h4>Specialized and non-monetary codes</h4>
+<p>Most teams never originate these, but they turn up in files a bank receives. "Non-monetary" means the entry carries information, not money. [PUB]</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACK</td>
+<td>ACH Payment Acknowledgment</td>
+<td>Optional non-monetary entry an RDFI sends to acknowledge a CCD credit</td>
+</tr>
+<tr>
+<td>ADV</td>
+<td>Automated Accounting Advice</td>
+<td>Optional non-monetary advice from an ACH Operator giving a bank its ACH accounting information</td>
+</tr>
+<tr>
+<td>ATX</td>
+<td>Financial EDI Acknowledgment</td>
+<td>Optional non-monetary entry an RDFI sends to acknowledge a CTX credit</td>
+</tr>
+<tr>
+<td>COR</td>
+<td>Notification of Change or Refused NOC</td>
+<td>Automated NOC from an RDFI, or a refused NOC sent back by an ODFI — see <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#guide-07-addenda-returns">chapter 7</a></td>
+</tr>
+<tr>
+<td>DNE</td>
+<td>Death Notification Entry</td>
+<td>Non-monetary notice from a federal agency to a bank that a Receiver has died</td>
+</tr>
+<tr>
+<td>ENR</td>
+<td>Automated Enrollment Entry</td>
+<td>Non-monetary entry a bank sends to enroll an account holder with a federal agency for government payments</td>
+</tr>
+<tr>
+<td>MTE</td>
+<td>Machine Transfer Entry</td>
+<td>Consumer deposits and withdrawals made at an ATM</td>
+</tr>
+<tr>
+<td>SHR</td>
+<td>Shared Network Transaction</td>
+<td>Like POS, but processed through a shared network under an extra agreement between the banks</td>
+</tr>
+<tr>
+<td>TRC</td>
+<td>Check Truncation Entry</td>
+<td>Debit for a single check under a check truncation program</td>
+</tr>
+<tr>
+<td>TRX</td>
+<td>Check Truncation Entries Exchange</td>
+<td>Debit covering multiple checks drawn on the same bank under a check truncation program</td>
+</tr>
+<tr>
+<td>XCK</td>
+<td>Destroyed Check Entry</td>
+<td>Debit for an eligible check that was destroyed before it could be collected</td>
+</tr>
+</tbody>
+</table>
+<h3>When to reach for one of these</h3>
+<ul>
+<li><strong>One payment settles many invoices</strong> and the vendor wants structured remittance → <strong>CTX</strong> instead of CCD.</li>
+<li><strong>A foreign financial institution is involved anywhere in the payment</strong> — even if your ACH leg is domestic, such as a U.S. company paying a supplier abroad through its U.S. bank → <strong>IAT</strong>. IAT entries carry several mandatory addenda (seven to twelve per entry, per Nacha's public IAT data-element guide) with the parties' names, addresses and banks. [PUB]</li>
+<li><strong>A consumer authorizes a debit by phone</strong> → <strong>TEL</strong>, not WEB.</li>
+<li><strong>A paper check is being converted into an ACH debit</strong> → <strong>ARC</strong>, <strong>BOC</strong> or <strong>POP</strong>, depending on where and how the check was received; <strong>RCK</strong> for re-presenting a returned check.</li>
+<li><strong>A card or access device at a merchant terminal</strong> → <strong>POS</strong>.</li>
+</ul>
+<p>For the field layouts and rules of these codes, consult the Nacha Operating Rules or your bank's ACH file specification, and confirm with qualified Nacha experts.</p>
+<p>The <a href="https://kapilbhagavatula.github.io/ACH-file-reference/#sec">SEC code explorer</a> lists all 23 side by side.</p>
+<h2>Part 2 — Record layouts</h2>
+<p><strong>File Header</strong> (record type <code>1</code>; applies to ALL)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FH-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 1. 1</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Priority Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 01. 01</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-03</td>
+<td>4–13</td>
+<td>10</td>
+<td>Immediate Destination</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Blank + 9-digit routing number of the file's receiver (your ODFI, or the Fed/ACH Operator). Format: Space + 9-digit routing number (b TTTTAAAAC)</td>
+<td><code>123456780</code></td>
+</tr>
+<tr>
+<td>FH-04</td>
+<td>14–23</td>
+<td>10</td>
+<td>Immediate Origin</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Blank + sender's routing number; many ODFIs ask companies for their 10-character Company ID. Format: Space + 9-digit routing number, or a 10-character ID agreed with the ODFI</td>
+<td><code>123456780</code></td>
+</tr>
+<tr>
+<td>FH-05</td>
+<td>24–29</td>
+<td>6</td>
+<td>File Creation Date</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>YYMMDD. Format: YYMMDD</td>
+<td><code>261125</code></td>
+</tr>
+<tr>
+<td>FH-06</td>
+<td>30–33</td>
+<td>4</td>
+<td>File Creation Time</td>
+<td>Numeric</td>
+<td>Optional</td>
+<td>HHMM, optional. Format: HHMM (24-hour)</td>
+<td><code>2015</code></td>
+</tr>
+<tr>
+<td>FH-07</td>
+<td>34</td>
+<td>1</td>
+<td>File ID Modifier</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>A–Z, 0–9: separates same-day files from the same origin to the same destination. A–Z; 0–9</td>
+<td><code>A</code></td>
+</tr>
+<tr>
+<td>FH-08</td>
+<td>35–37</td>
+<td>3</td>
+<td>Record Size</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 094. 094</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-09</td>
+<td>38–39</td>
+<td>2</td>
+<td>Blocking Factor</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 10. 10</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-10</td>
+<td>40</td>
+<td>1</td>
+<td>Format Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 1. 1</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-11</td>
+<td>41–63</td>
+<td>23</td>
+<td>Immediate Destination Name</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Receiver's name, optional.</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-12</td>
+<td>64–86</td>
+<td>23</td>
+<td>Immediate Origin Name</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Sender's name, optional.</td>
+<td></td>
+</tr>
+<tr>
+<td>FH-13</td>
+<td>87–94</td>
+<td>8</td>
+<td>Reference Code</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Sender's own use, optional.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Company/Batch Header</strong> (record type <code>5</code>; applies to ALL except IAT)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BH-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 5. 5</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-02</td>
+<td>2–4</td>
+<td>3</td>
+<td>Service Class Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>200 mixed, 220 credits only, 225 debits only. 200 mixed; 220 credits only; 225 debits only</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-03</td>
+<td>5–20</td>
+<td>16</td>
+<td>Company Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Originator's name as the Receiver knows it; shows on statements.</td>
+<td><code>ACME CORP</code></td>
+</tr>
+<tr>
+<td>BH-04</td>
+<td>21–40</td>
+<td>20</td>
+<td>Company Discretionary Data</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Originator/ODFI codes for special handling of the batch.</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-05</td>
+<td>41–50</td>
+<td>10</td>
+<td>Company Identification</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Originator ID assigned by the ODFI.</td>
+<td><code>1123456789</code></td>
+</tr>
+<tr>
+<td>BH-06</td>
+<td>51–53</td>
+<td>3</td>
+<td>Standard Entry Class Code</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>PPD, CCD, WEB, CIE… one per batch. PPD; CCD; WEB; CIE; TEL; CTX; IAT (own header); …</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-07</td>
+<td>54–63</td>
+<td>10</td>
+<td>Company Entry Description</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>The purpose shown to the Receiver. Some payments need a standard word: PAYROLL, PURCHASE, REVERSAL, ACCTVERIFY…</td>
+<td><code>PAYROLL</code></td>
+</tr>
+<tr>
+<td>BH-08</td>
+<td>64–69</td>
+<td>6</td>
+<td>Company Descriptive Date</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Statement date in any format; not used in processing.</td>
+<td><code>NOV 25</code></td>
+</tr>
+<tr>
+<td>BH-09</td>
+<td>70–75</td>
+<td>6</td>
+<td>Effective Entry Date</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>YYMMDD intended settlement banking day. Format: YYMMDD; a valid banking day</td>
+<td><code>261125</code></td>
+</tr>
+<tr>
+<td>BH-10</td>
+<td>76–78</td>
+<td>3</td>
+<td>Settlement Date (Julian)</td>
+<td>Numeric</td>
+<td>Inserted by ACH Operator (leave blank)</td>
+<td>Blank; inserted by the ACH Operator.</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-11</td>
+<td>79</td>
+<td>1</td>
+<td>Originator Status Code</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Refers to the ODFI initiating the entry (Developer Guide wording).</td>
+<td></td>
+</tr>
+<tr>
+<td>BH-12</td>
+<td>80–87</td>
+<td>8</td>
+<td>Originating DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the ODFI routing number; first 8 of every trace number.</td>
+<td><code>12345678</code></td>
+</tr>
+<tr>
+<td>BH-13</td>
+<td>88–94</td>
+<td>7</td>
+<td>Batch Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Ascending within the file; repeated in the Batch Control.</td>
+<td><code>0000001</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Entry Detail — PPD / CCD layout</strong> (record type <code>6</code>; applies to PPD, CCD)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED_PPD_CCD-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 6.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Transaction Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings… See data/transaction_codes.json</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-03</td>
+<td>4–11</td>
+<td>8</td>
+<td>Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the RDFI routing number; summed into the entry hash.</td>
+<td><code>09100001</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-04</td>
+<td>12</td>
+<td>1</td>
+<td>Check Digit</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>9th digit of the RDFI routing number.</td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-05</td>
+<td>13–29</td>
+<td>17</td>
+<td>DFI Account Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's account number, left-justified, space-filled. Format: Left-justified, space-filled; never zero-pad</td>
+<td><code>4433221100</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-06</td>
+<td>30–39</td>
+<td>10</td>
+<td>Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents, no decimal point. Format: Cents, no decimal point, zero-filled</td>
+<td><code>0000245050</code></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-07</td>
+<td>40–54</td>
+<td>15</td>
+<td>Individual ID Number / Identification Number</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Originator's reference for the Receiver.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-08</td>
+<td>55–76</td>
+<td>22</td>
+<td>Individual Name / Receiving Company Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's name.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-09</td>
+<td>77–78</td>
+<td>2</td>
+<td>Discretionary Data</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>ODFI/Originator codes.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-10</td>
+<td>79</td>
+<td>1</td>
+<td>Addenda Record Indicator</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0 none, 1 an addenda follows. 0; 1</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_PPD_CCD-11</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>ODFI 8-digit ID + 7-digit sequence; unique, ascending. Format: ODFI 8-digit ID + 7-digit sequence</td>
+<td><code>123456780000001</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Entry Detail — WEB layout</strong> (record type <code>6</code>; applies to WEB)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED_WEB-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 6.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Transaction Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings… See data/transaction_codes.json</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>ED_WEB-03</td>
+<td>4–11</td>
+<td>8</td>
+<td>Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the RDFI routing number; summed into the entry hash.</td>
+<td><code>09100001</code></td>
+</tr>
+<tr>
+<td>ED_WEB-04</td>
+<td>12</td>
+<td>1</td>
+<td>Check Digit</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>9th digit of the RDFI routing number.</td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>ED_WEB-05</td>
+<td>13–29</td>
+<td>17</td>
+<td>DFI Account Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's account number, left-justified, space-filled. Format: Left-justified, space-filled; never zero-pad</td>
+<td><code>4433221100</code></td>
+</tr>
+<tr>
+<td>ED_WEB-06</td>
+<td>30–39</td>
+<td>10</td>
+<td>Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents, no decimal point. Format: Cents, no decimal point, zero-filled</td>
+<td><code>0000245050</code></td>
+</tr>
+<tr>
+<td>ED_WEB-07</td>
+<td>40–54</td>
+<td>15</td>
+<td>Individual Identification Number</td>
+<td>Alphanumeric</td>
+<td>Conditional</td>
+<td>Optional on debits; on P2P credits, the sending consumer's name.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-08</td>
+<td>55–76</td>
+<td>22</td>
+<td>Individual Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's name.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-09</td>
+<td>77–78</td>
+<td>2</td>
+<td>Payment Type Code</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>R recurring, S single entry.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-10</td>
+<td>79</td>
+<td>1</td>
+<td>Addenda Record Indicator</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0 none, 1 an addenda follows. 0; 1</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_WEB-11</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>ODFI 8-digit ID + 7-digit sequence; unique, ascending. Format: ODFI 8-digit ID + 7-digit sequence</td>
+<td><code>123456780000001</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Entry Detail — CIE layout</strong> (record type <code>6</code>; applies to CIE)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED_CIE-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 6.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Transaction Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings… See data/transaction_codes.json</td>
+<td><code>22</code></td>
+</tr>
+<tr>
+<td>ED_CIE-03</td>
+<td>4–11</td>
+<td>8</td>
+<td>Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the RDFI routing number; summed into the entry hash.</td>
+<td><code>09100001</code></td>
+</tr>
+<tr>
+<td>ED_CIE-04</td>
+<td>12</td>
+<td>1</td>
+<td>Check Digit</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>9th digit of the RDFI routing number.</td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>ED_CIE-05</td>
+<td>13–29</td>
+<td>17</td>
+<td>DFI Account Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Receiver's account number, left-justified, space-filled. Format: Left-justified, space-filled; never zero-pad</td>
+<td><code>4433221100</code></td>
+</tr>
+<tr>
+<td>ED_CIE-06</td>
+<td>30–39</td>
+<td>10</td>
+<td>Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents, no decimal point. Format: Cents, no decimal point, zero-filled</td>
+<td><code>0000245050</code></td>
+</tr>
+<tr>
+<td>ED_CIE-07</td>
+<td>40–54</td>
+<td>15</td>
+<td>Individual Name</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>The consumer paying (only 15 characters).</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-08</td>
+<td>55–76</td>
+<td>22</td>
+<td>Individual Identification Number</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Consumer's ID with the biller, e.g. account number on the bill.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-09</td>
+<td>77–78</td>
+<td>2</td>
+<td>Discretionary Data</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>ODFI/Originator codes.</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-10</td>
+<td>79</td>
+<td>1</td>
+<td>Addenda Record Indicator</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0 or 1. 0; 1</td>
+<td></td>
+</tr>
+<tr>
+<td>ED_CIE-11</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>ODFI 8-digit ID + 7-digit sequence; unique, ascending. Format: ODFI 8-digit ID + 7-digit sequence</td>
+<td><code>123456780000001</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Addenda — type 05 (payment related information)</strong> (record type <code>7</code>; applies to PPD, CCD, WEB, CIE)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD05-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 7.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Addenda Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>05 payment information. 05</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-03</td>
+<td>4–83</td>
+<td>80</td>
+<td>Payment Related Information</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Free text or a standard format (X12, TXP, 835 TRN).</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-04</td>
+<td>84–87</td>
+<td>4</td>
+<td>Addenda Sequence Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>0001 for the single addenda on PPD/CCD/WEB/CIE. 0001 for PPD/CCD/WEB/CIE</td>
+<td></td>
+</tr>
+<tr>
+<td>AD05-05</td>
+<td>88–94</td>
+<td>7</td>
+<td>Entry Detail Sequence Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Last 7 digits of the related entry's trace number.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Addenda — type 99 (return)</strong> (record type <code>7</code>; applies to Return entries)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD99-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>Always 7. 7</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Addenda Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>99 identifies a return addenda. 99</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-03</td>
+<td>4–6</td>
+<td>3</td>
+<td>Return Reason Code</td>
+<td>Alphanumeric</td>
+<td>Mandatory</td>
+<td>Why the entry is being returned, e.g. R01, R03. Titles are on the Return and NOC codes page.</td>
+<td><code>R03</code></td>
+</tr>
+<tr>
+<td>AD99-04</td>
+<td>7–21</td>
+<td>15</td>
+<td>Original Entry Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>The trace number of the entry being returned, copied from the original. This is what matches the return to the payment.</td>
+<td><code>091000010000001</code></td>
+</tr>
+<tr>
+<td>AD99-05</td>
+<td>22–27</td>
+<td>6</td>
+<td>Date of Death</td>
+<td>Numeric</td>
+<td>Optional</td>
+<td>YYMMDD; used only when the return reason concerns a deceased account holder, otherwise blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-06</td>
+<td>28–35</td>
+<td>8</td>
+<td>Original Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the routing number the original entry was sent to (the returning bank).</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-07</td>
+<td>36–79</td>
+<td>44</td>
+<td>Addenda Information</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Free-form information from the returning institution.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD99-08</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>In Nacha's public ISO 20022 mapping guide this field is shown as "leave blank" (not carried into the ISO message). Bank file specifications commonly show the return or NOC entry's own trace number here; confirm with your ACH processor.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Addenda — type 98 (Notification of Change)</strong> (record type <code>7</code>; applies to NOC (COR) entries)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AD98-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>Always 7. 7</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-02</td>
+<td>2–3</td>
+<td>2</td>
+<td>Addenda Type Code</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>98 identifies a Notification of Change addenda. 98</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-03</td>
+<td>4–6</td>
+<td>3</td>
+<td>Change Code</td>
+<td>Alphanumeric</td>
+<td>Mandatory</td>
+<td>What needs correcting, e.g. C01 (account number), C02 (routing number). Titles are on the Return and NOC codes page.</td>
+<td><code>C01</code></td>
+</tr>
+<tr>
+<td>AD98-04</td>
+<td>7–21</td>
+<td>15</td>
+<td>Original Entry Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>The trace number of the entry the change refers to, copied from the original.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-05</td>
+<td>22–27</td>
+<td>6</td>
+<td>Reserved</td>
+<td>Alphanumeric</td>
+<td>n/a</td>
+<td>Leave blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-06</td>
+<td>28–35</td>
+<td>8</td>
+<td>Original Receiving DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>First 8 digits of the routing number the original entry was sent to.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-07</td>
+<td>36–64</td>
+<td>29</td>
+<td>Corrected Data</td>
+<td>Alphanumeric</td>
+<td>Mandatory</td>
+<td>The correct information (for example the right account number), left-justified. What goes here depends on the change code.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-08</td>
+<td>65–79</td>
+<td>15</td>
+<td>Reserved</td>
+<td>Alphanumeric</td>
+<td>n/a</td>
+<td>Leave blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>AD98-09</td>
+<td>80–94</td>
+<td>15</td>
+<td>Trace Number</td>
+<td>Numeric</td>
+<td>Mandatory</td>
+<td>In Nacha's public ISO 20022 mapping guide this field is shown as "leave blank" (not carried into the ISO message). Bank file specifications commonly show the return or NOC entry's own trace number here; confirm with your ACH processor.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Company/Batch Control</strong> (record type <code>8</code>; applies to ALL)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BC-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 8.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-02</td>
+<td>2–4</td>
+<td>3</td>
+<td>Service Class Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-03</td>
+<td>5–10</td>
+<td>6</td>
+<td>Entry/Addenda Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Type 6 + type 7 records in the batch.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-04</td>
+<td>11–20</td>
+<td>10</td>
+<td>Entry Hash</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Sum of 8-digit RDFI IDs, rightmost 10 digits.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-05</td>
+<td>21–32</td>
+<td>12</td>
+<td>Total Debit Entry Dollar Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-06</td>
+<td>33–44</td>
+<td>12</td>
+<td>Total Credit Entry Dollar Amount</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-07</td>
+<td>45–54</td>
+<td>10</td>
+<td>Company Identification</td>
+<td>Alphanumeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-08</td>
+<td>55–73</td>
+<td>19</td>
+<td>Message Authentication Code</td>
+<td>Alphanumeric</td>
+<td>Optional</td>
+<td>Optional, usually blank.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-09</td>
+<td>74–79</td>
+<td>6</td>
+<td>Reserved</td>
+<td>Blank</td>
+<td>Reserved (blank)</td>
+<td>Blanks.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-10</td>
+<td>80–87</td>
+<td>8</td>
+<td>Originating DFI Identification</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+<tr>
+<td>BC-11</td>
+<td>88–94</td>
+<td>7</td>
+<td>Batch Number</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Same as the Batch Header.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>File Control</strong> (record type <code>9</code>; applies to ALL)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FC-01</td>
+<td>1</td>
+<td>1</td>
+<td>Record Type Code</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Always 9.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-02</td>
+<td>2–7</td>
+<td>6</td>
+<td>Batch Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Number of batches.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-03</td>
+<td>8–13</td>
+<td>6</td>
+<td>Block Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>All lines incl. padding ÷ 10.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-04</td>
+<td>14–21</td>
+<td>8</td>
+<td>Entry/Addenda Count</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>All type 6 + 7 records.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-05</td>
+<td>22–31</td>
+<td>10</td>
+<td>Entry Hash</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Sum of batch hashes, rightmost 10 digits.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-06</td>
+<td>32–43</td>
+<td>12</td>
+<td>Total Debit Entry Dollar Amount in File</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-07</td>
+<td>44–55</td>
+<td>12</td>
+<td>Total Credit Entry Dollar Amount in File</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>Cents.</td>
+<td></td>
+</tr>
+<tr>
+<td>FC-08</td>
+<td>56–94</td>
+<td>39</td>
+<td>Reserved</td>
+<td>Blank</td>
+<td>Reserved (blank)</td>
+<td>Blanks.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Padding (filler) record</strong> (record type <code>9</code>; applies to ALL)</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Positions</th>
+<th>Length</th>
+<th>Field</th>
+<th>Type</th>
+<th>Requirement</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PAD-01</td>
+<td>1–94</td>
+<td>94</td>
+<td>Filler</td>
+<td>Numeric</td>
+<td>Required</td>
+<td>All 9s after the File Control, to reach a multiple of 10 records.</td>
+<td><code>9999999999… (94 nines)</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Part 3 — SEC codes</h2>
+<p>All 23 SEC codes defined by Nacha (per its public March 2025 Request for Comment). PPD, CCD, WEB and CIE are covered field by field; the rest are described by purpose only.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>Purpose</th>
+<th>Receiver</th>
+<th>Direction</th>
+<th>Coverage</th>
+<th>Addenda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACK</td>
+<td>ACH Payment Acknowledgment</td>
+<td>Non-monetary entry an RDFI may send to acknowledge receipt of a CCD credit</td>
+<td>Business (Originator)</td>
+<td>Non-monetary</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>ADV</td>
+<td>Automated Accounting Advice</td>
+<td>Non-monetary advice from an ACH Operator giving a DFI its ACH accounting information in machine-readable form; optional and on request</td>
+<td>Financial institution</td>
+<td>Non-monetary</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>ARC</td>
+<td>Accounts Receivable Entry</td>
+<td>Single debit converting an eligible bill-payment check received by mail, at a lockbox, or in person</td>
+<td>Consumer</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>ATX</td>
+<td>Financial EDI Acknowledgment</td>
+<td>Non-monetary entry an RDFI may send to acknowledge receipt of a CTX credit</td>
+<td>Business (Originator)</td>
+<td>Non-monetary</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>BOC</td>
+<td>Back Office Conversion</td>
+<td>Single debit based on a check taken at the point of purchase or a manned bill-payment location, converted later in back-office processing</td>
+<td>Consumer or business</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>CCD</td>
+<td>Corporate Credit or Debit</td>
+<td>Single or recurring corporate-to-corporate credit or debit: vendor payments, cash concentration, payroll or other disbursement accounts. May carry one addenda record (CCD+)</td>
+<td>Business</td>
+<td>Credit or debit</td>
+<td>Detailed</td>
+<td>0 or 1 (type 05)</td>
+</tr>
+<tr>
+<td>CIE</td>
+<td>Customer Initiated Entry</td>
+<td>Consumer-initiated credit through a bill payment service provider to pay bills</td>
+<td>Business (biller)</td>
+<td>Credit</td>
+<td>Detailed</td>
+<td>0 or 1 (type 05)</td>
+</tr>
+<tr>
+<td>COR</td>
+<td>Notification of Change or Refused Notification of Change</td>
+<td>Automated NOC sent by an RDFI when entry information is wrong, or a refused NOC sent back by an ODFI</td>
+<td>Financial institution</td>
+<td>Non-monetary</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>CTX</td>
+<td>Corporate Trade Exchange</td>
+<td>Single or recurring corporate credit or debit that supports up to 9,999 addenda records, often used between trading partners</td>
+<td>Business</td>
+<td>Credit or debit</td>
+<td>Overview</td>
+<td>Up to 9,999</td>
+</tr>
+<tr>
+<td>DNE</td>
+<td>Death Notification Entry</td>
+<td>Non-monetary entry from a federal government agency telling an RDFI that a Receiver has died</td>
+<td>Financial institution</td>
+<td>Non-monetary</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>ENR</td>
+<td>Automated Enrollment Entry</td>
+<td>Non-monetary entry from a DFI enrolling an account holder with a participating federal agency for government payments</td>
+<td>Federal agency</td>
+<td>Non-monetary</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>IAT</td>
+<td>International ACH Transaction</td>
+<td>Entry involving a financial agency's office outside U.S. territorial jurisdiction. Not eligible for Same Day ACH</td>
+<td>Any</td>
+<td>Credit or debit</td>
+<td>Overview</td>
+<td>Required (see Nacha IAT guide)</td>
+</tr>
+<tr>
+<td>MTE</td>
+<td>Machine Transfer Entry</td>
+<td>Consumer deposits or withdrawals made at an ATM</td>
+<td>Consumer</td>
+<td>Credit or debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>POP</td>
+<td>Point of Purchase</td>
+<td>Single debit based on a check provided at a point of purchase or manned bill-payment location</td>
+<td>Consumer</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>POS</td>
+<td>Point of Sale</td>
+<td>Debit initiated at an electronic terminal using a merchant-issued card or access device</td>
+<td>Consumer</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>PPD</td>
+<td>Prearranged Payment and Deposit</td>
+<td>Single or recurring consumer credit or debit; authorization obtained in writing. Allows one addenda record (PPD+)</td>
+<td>Consumer</td>
+<td>Credit or debit</td>
+<td>Detailed</td>
+<td>0 or 1 (type 05)</td>
+</tr>
+<tr>
+<td>RCK</td>
+<td>Re-presented Check Entry</td>
+<td>Single debit re-presenting a check returned for insufficient or uncollected funds</td>
+<td>Consumer</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>SHR</td>
+<td>Shared Network Transaction</td>
+<td>Like POS, but processed through a shared network under an extra agreement between the banks</td>
+<td>Consumer</td>
+<td>Debit (and related credits)</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>TEL</td>
+<td>Telephone-Initiated Entry</td>
+<td>Single or recurring consumer debit authorized orally by telephone; no addenda allowed</td>
+<td>Consumer</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>None</td>
+</tr>
+<tr>
+<td>TRC</td>
+<td>Check Truncation Entry</td>
+<td>Debit under a check truncation program for a single check</td>
+<td>Consumer or business</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>TRX</td>
+<td>Check Truncation Entries Exchange</td>
+<td>Debit under a check truncation program covering multiple checks drawn on the same bank</td>
+<td>Consumer or business</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>WEB</td>
+<td>Internet-Initiated / Mobile Entry</td>
+<td>Debits authorized over the internet or a wireless network (not oral telephone authorization); credits are person-to-person transfers</td>
+<td>Consumer</td>
+<td>Debit; credit only person-to-person</td>
+<td>Detailed</td>
+<td>0 or 1 (type 05)</td>
+</tr>
+<tr>
+<td>XCK</td>
+<td>Destroyed Check Entry</td>
+<td>Debit for an eligible check that was destroyed before collection</td>
+<td>Consumer or business</td>
+<td>Debit</td>
+<td>Overview</td>
+<td>Not covered</td>
+</tr>
+</tbody>
+</table>
+<h2>Part 4 — Codes and values</h2>
+<h3>Transaction codes</h3>
+<p>First digit = account type (2 checking, 3 savings, 4 general ledger, 5 loan; 8 = ADV accounting records). Second digit = what the entry does: 1/6 return or NOC, 2/7 live credit/debit, 3/8 prenote, 4/9 zero-dollar with remittance. Debit and credit describe the Receiver's account. PUB codes are from Nacha's Developer Guide; GOV codes from the U.S. Treasury Fiscal Service data registry (public domain), matching public bank guides.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Account</th>
+<th>Kind</th>
+<th>Meaning</th>
+<th>Side</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20</td>
+<td>Checking</td>
+<td>Reserved</td>
+<td>Reserved</td>
+<td>—</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Checking</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a checking credit (original code 22, 23 or 24)</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Checking</td>
+<td>Live entry</td>
+<td>Credit</td>
+<td>credit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Checking</td>
+<td>Prenote</td>
+<td>Credit prenote; also used for non-dollar DNE and ENR entries</td>
+<td>credit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Checking</td>
+<td>Zero-dollar</td>
+<td>Zero-dollar credit with remittance data (CCD, CTX, IAT); also ACK and ATX acknowledgments</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Checking</td>
+<td>Reserved</td>
+<td>Reserved</td>
+<td>—</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Checking</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a checking debit (original code 27, 28 or 29)</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Checking</td>
+<td>Live entry</td>
+<td>Debit</td>
+<td>debit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Checking</td>
+<td>Prenote</td>
+<td>Debit prenote</td>
+<td>debit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Checking</td>
+<td>Zero-dollar</td>
+<td>Zero-dollar debit with remittance data (CCD, CTX)</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Savings</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a savings credit (original code 32, 33 or 34)</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Savings</td>
+<td>Live entry</td>
+<td>Credit</td>
+<td>credit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Savings</td>
+<td>Prenote</td>
+<td>Credit prenote; also used for non-dollar DNE and ENR entries</td>
+<td>credit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Savings</td>
+<td>Zero-dollar</td>
+<td>Zero-dollar credit with remittance data (CCD, CTX, IAT); also ACK and ATX acknowledgments</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Savings</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a savings debit (original code 37, 38 or 39)</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>37</td>
+<td>Savings</td>
+<td>Live entry</td>
+<td>Debit</td>
+<td>debit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>38</td>
+<td>Savings</td>
+<td>Prenote</td>
+<td>Debit prenote</td>
+<td>debit</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>39</td>
+<td>Savings</td>
+<td>Zero-dollar</td>
+<td>Zero-dollar debit with remittance data (CCD, CTX)</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>41</td>
+<td>General ledger</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a GL credit (original code 42, 43 or 44)</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>42</td>
+<td>General ledger</td>
+<td>Live entry</td>
+<td>Credit to a bank general-ledger account</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>43</td>
+<td>General ledger</td>
+<td>Prenote</td>
+<td>GL credit prenote</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>44</td>
+<td>General ledger</td>
+<td>Zero-dollar</td>
+<td>Zero-dollar GL credit with remittance data (CCD, CTX)</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>46</td>
+<td>General ledger</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a GL debit (original code 47, 48 or 49)</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>47</td>
+<td>General ledger</td>
+<td>Live entry</td>
+<td>Debit to a bank general-ledger account</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>48</td>
+<td>General ledger</td>
+<td>Prenote</td>
+<td>GL debit prenote</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>49</td>
+<td>General ledger</td>
+<td>Zero-dollar</td>
+<td>Zero-dollar GL debit with remittance data (CCD, CTX)</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>51</td>
+<td>Loan</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a loan credit (original code 52, 53 or 54)</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>52</td>
+<td>Loan</td>
+<td>Live entry</td>
+<td>Credit to a loan account (e.g. a loan payment)</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>53</td>
+<td>Loan</td>
+<td>Prenote</td>
+<td>Loan credit prenote</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>54</td>
+<td>Loan</td>
+<td>Zero-dollar</td>
+<td>Zero-dollar loan credit with remittance data (CCD, CTX)</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>55</td>
+<td>Loan</td>
+<td>Live entry</td>
+<td>Debit to a loan account — only to reverse a credit sent in error</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>56</td>
+<td>Loan</td>
+<td>Return or NOC</td>
+<td>Return or NOC for a loan debit (original code 55)</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>81</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Credit for ACH debits originated</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>82</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Debit for ACH credits originated</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>83</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Credit for ACH credits received</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>84</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Debit for ACH debits received</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>85</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Credit for ACH credits in rejected batches</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>86</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Debit for ACH debits in rejected batches</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>87</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Summary credit for respondent ACH activity</td>
+<td>credit</td>
+<td>GOV</td>
+</tr>
+<tr>
+<td>88</td>
+<td>ADV accounting</td>
+<td>Accounting advice (ADV only)</td>
+<td>Summary debit for respondent ACH activity</td>
+<td>debit</td>
+<td>GOV</td>
+</tr>
+</tbody>
+</table>
+<h3>Service Class Codes</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Mixed debits and credits</td>
+</tr>
+<tr>
+<td>220</td>
+<td>Credits only</td>
+</tr>
+<tr>
+<td>225</td>
+<td>Debits only</td>
+</tr>
+</tbody>
+</table>
+<h3>Required Company Entry Descriptions</h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Required when</th>
+<th>Not for</th>
+<th>Effective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PAYROLL</td>
+<td>PPD credits for wages, salaries and similar compensation (tips, bonuses, commissions, payroll allotments e.g. HSA/IRA); leftmost 7 characters, last 3 optional</td>
+<td>Pensions, expense reimbursements, tax refunds, dividends, vendor payments</td>
+<td>2026-03-20</td>
+</tr>
+<tr>
+<td>PURCHASE</td>
+<td>Consumer debits (usually WEB) for online purchases of physical goods, incl. recurring goods first authorized online and BNPL installments</td>
+<td>Services, rent, utilities, insurance, memberships</td>
+<td>2026-03-20</td>
+</tr>
+<tr>
+<td>ACCTVERIFY</td>
+<td>Batches of Micro-Entries for account validation</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>REVERSAL</td>
+<td>Batches of reversing entries</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>HCCLAIMPMT</td>
+<td>CCD Health Care EFT Transactions</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>AUTOENROLL</td>
+<td>ENR automated enrollment batches</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Part 5 — Batching rules and scenarios</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+<th>Statement</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BAT-001</td>
+<td>Batch key</td>
+<td>Entries are batched together only when the SEC code, Effective Entry Date, Company Identification and Company Entry Description (batch descriptor) are identical; any variation in the batch header calls for a separate batch.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-002</td>
+<td>One SEC code per batch</td>
+<td>A batch carries exactly one SEC code (Batch Header 51–53).</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-003</td>
+<td>Service Class Code</td>
+<td>220 batches contain only credit-side transaction codes; 225 only debit-side; 200 may mix.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-004</td>
+<td>Mixed entries</td>
+<td>Debits and credits for the same batch key may share one 200 batch, or be split into 220 and 225 batches; which is preferred is an ODFI/institution choice.</td>
+<td>REC</td>
+</tr>
+<tr>
+<td>BAT-005</td>
+<td>Multiple originators</td>
+<td>Each Originator (Company Identification) gets its own batches; one file can contain batches from many Originators.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-006</td>
+<td>Batch numbering</td>
+<td>Batch Number ascends within the file and is repeated in the Batch Control.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-007</td>
+<td>Header/control match</td>
+<td>Batch Control repeats Service Class Code, Company Identification, Originating DFI Identification and Batch Number from its header.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-008</td>
+<td>Batch counts and totals</td>
+<td>Batch Control Entry/Addenda Count = type 6 + type 7 records; Entry Hash = Σ RDFI IDs (4–11) mod 10^10; debit and credit totals in cents by transaction-code side.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-009</td>
+<td>File totals</td>
+<td>File Control: batch count, block count (all lines ÷ 10), entry/addenda count, hash = Σ batch hashes mod 10^10, debit and credit totals.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-010</td>
+<td>Trace numbers</td>
+<td>Trace number = ODFI 8-digit ID (Batch Header 80–87) + 7-digit sequence, assigned by the ODFI; ascending and unique. Continuing the sequence across batches and the day is common practice (REC).</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-011</td>
+<td>Blocking</td>
+<td>Total records (incl. File Header and File Control) padded with all-9 records after the File Control to a multiple of 10.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-012</td>
+<td>Same Day ACH</td>
+<td>Same Day entries must be ≤ $1,000,000 each, must not use IAT, and must reach the originating bank's same-day deadline with a same-day effective date.</td>
+<td>PUB</td>
+</tr>
+<tr>
+<td>BAT-013</td>
+<td>Balanced files</td>
+<td>A balanced file includes the offsetting entry to the Originator's own account so debits equal credits; unbalanced files leave the offset to the ODFI. ODFI decides which it accepts.</td>
+<td>REC</td>
+</tr>
+<tr>
+<td>BAT-015</td>
+<td>Addenda placement</td>
+<td>An addenda immediately follows its entry, belongs to that entry only, and repeats the entry trace sequence in 88–94.</td>
+<td>PUB</td>
+</tr>
+</tbody>
+</table>
+<h3>Scenario 1 — One originator, one SEC code, one batch</h3>
+<p><strong>Situation:</strong> ACME pays three employees on the same date. <strong>Grouping:</strong> One batch: PPD · PAYROLL · Nov 27 · Company ID 1123456789. <strong>Why:</strong> All four batch-key values (BAT-001) are the same, and every entry is a credit, so Service Class 220 fits (BAT-003). <strong>Controls:</strong> Count 3, hash = 09100001 + 07300002 + 05300003, credits = $7,537.75, debits = 0.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            0123456780000002
+6220530000311200345          0000310000EMP0101        LENA PARK               0123456780000003
+822000000300217000060000000000000000007537751123456789                         123456780000001
+9000001000001000000030021700006000000000000000000753775                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<p>Validation: all counts, hashes, totals and padding reconcile.</p>
+<h3>Scenario 2 — One originator, multiple SEC codes</h3>
+<p><strong>Situation:</strong> ACME pays payroll (to consumers) and collects an invoice from a business customer on the same date. <strong>Grouping:</strong> Two batches: PPD/PAYROLL and CCD/INVOICE. <strong>Why:</strong> The SEC code differs (and so does the description), so they cannot share a batch (BAT-001, BAT-002). Same Originator, so both batches carry the same Company ID. <strong>Controls:</strong> Batch 2 count = 2 (entry + addenda); file count = 4; file hash = sum of both batch hashes.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            0123456780000002
+822000000200164000030000000000000000004437751123456789                         123456780000001
+5225ACME CORP                           1123456789CCDINVOICE         261127   1123456780000002
+627044000040501234567        0001250000INV20261188    CONTOSO PARTS INC       1123456780000003
+705RMR*IV*2026-1188**12500.00\                                                     00010000003
+822500000200044000040000012500000000000000001123456789                         123456780000002
+9000002000001000000040020800007000001250000000000443775                                       
+</code></pre>
+<p>Validation: all counts, hashes, totals and padding reconcile.</p>
+<h3>Scenario 3 — One originator, different effective entry dates</h3>
+<p><strong>Situation:</strong> ACME runs regular payroll for Nov 27 and an off-cycle bonus for Nov 30. <strong>Grouping:</strong> Two batches, identical except BH 70–75. <strong>Why:</strong> Effective Entry Date is part of the batch key (BAT-001). A bonus is still compensation, so both use PAYROLL. <strong>Controls:</strong> Each batch reconciles independently; file totals add both.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            0123456780000002
+822000000200164000030000000000000000004437751123456789                         123456780000001
+5220ACME CORP                           1123456789PPDPAYROLL         261130   1123456780000002
+6220530000311200345          0000050000EMP0101        LENA PARK               0123456780000003
+822000000100053000030000000000000000000500001123456789                         123456780000002
+9000002000001000000030021700006000000000000000000493775                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<p>Validation: all counts, hashes, totals and padding reconcile.</p>
+<h3>Scenario 4 — Multiple originators consolidated into one file</h3>
+<p><strong>Situation:</strong> The ODFI sends one file holding batches for three customers. <strong>Grouping:</strong> Three batches, one per Originator, one File Header and File Control. <strong>Why:</strong> Company Identification is part of the batch key, so each Originator has its own batches (BAT-005). The File Header names the sending bank and destination, not the Originators. <strong>Controls:</strong> Batch numbers 1–3; file batch count 3; file debits come only from CITY GAS, credits from the other two.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+822000000100091000010000000000000000002450501123456789                         123456780000001
+5220NORTHWIND SUPPLY                    1987654321CCDVENDOR PAY      261127   1123456780000002
+6220610000523300441          0000087500PO77812        BRIGHT TOOLS LLC        0123456780000002
+822000000100061000050000000000000000000875001987654321                         123456780000002
+5225CITY GAS CO                         1555000111PPDGAS BILL        261127   1123456780000003
+6270730000249988776655       0000013499ACCT55120      JAMES OKAFOR            0123456780000003
+6270910000194433221100       0000009870ACCT55133      MARIA GARCIA            0123456780000004
+822500000200164000030000000233690000000000001555000111                         123456780000003
+9000003000002000000040031600009000000023369000000332550                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<p>Validation: all counts, hashes, totals and padding reconcile.</p>
+<h3>Scenario 5 — Mixed debit and credit entries</h3>
+<p><strong>Situation:</strong> NORTHWIND settles with a trading partner: one credit and one debit on the same date, same description. <strong>Grouping:</strong> One batch with Service Class 200 (mixed). Alternative: split into a 220 and a 225 batch if the ODFI prefers. <strong>Why:</strong> Debit and credit share the batch key, so they may share a batch only under 200 (BAT-003). Splitting is an institution choice (BAT-004, REC). <strong>Controls:</strong> Batch debits $150.00 and credits $400.00 are both non-zero.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5200NORTHWIND SUPPLY                    1987654321CCDSETTLEMENT      261127   1123456780000001
+6220610000523300441          0000040000SET1127        BRIGHT TOOLS LLC        0123456780000001
+627044000040501234567        0000015000SET1127        CONTOSO PARTS INC       0123456780000002
+820000000200105000090000000150000000000400001987654321                         123456780000001
+9000001000001000000020010500009000000015000000000040000                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<p>Validation: all counts, hashes, totals and padding reconcile.</p>
+<h3>Scenario 6 — Separate batches for different company entry descriptions</h3>
+<p><strong>Situation:</strong> ACME pays wages and reimburses employee expenses on the same date. <strong>Grouping:</strong> Two batches: PAYROLL and EXP REIMB. <strong>Why:</strong> The description is part of the batch key (BAT-001), and expense reimbursements are expressly excluded from PAYROLL (data/company_entry_descriptions.json). <strong>Controls:</strong> The same employee appears in both batches; that's fine, each entry has its own trace number.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+822000000100091000010000000000000000002450501123456789                         123456780000001
+5220ACME CORP                           1123456789PPDEXP REIMB       261127   1123456780000002
+6220910000194433221100       0000012345EMP0042        MARIA GARCIA            0123456780000002
+822000000100091000010000000000000000000123451123456789                         123456780000002
+9000002000001000000020018200002000000000000000000257395                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<p>Validation: all counts, hashes, totals and padding reconcile.</p>
+<h3>Scenario 7 — Batch totals that do not reconcile</h3>
+<p><strong>Situation:</strong> A batch control states a credit total that doesn't match the entries. <strong>Grouping:</strong> Same single batch as scenario 1 (2 entries). <strong>Why:</strong> The Batch Control credit total was keyed as $4,437.00 instead of the computed $4,437.75. <strong>Controls:</strong> Validation flags VR-012. Here the File Control was built from the actual entries, so a check that adds up the stated Batch Controls would also disagree with it. Typical outcome: the batch or file is rejected (institution policy).</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            0123456780000002
+822000000200164000030000000000000000004437001123456789                         123456780000001
+9000001000001000000020016400003000000000000000000443775                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<ul>
+<li>VR-012: Batch 1: total credits 000000443700 ≠ computed 000000443775</li>
+</ul>
+<h3>Scenario 8 — File totals that do not reconcile</h3>
+<p><strong>Situation:</strong> Every batch reconciles, but the File Control hash was copied from batch 1 only. <strong>Grouping:</strong> Two valid batches. <strong>Why:</strong> File Control hash must equal the sum of all batch hashes (BAT-009). <strong>Controls:</strong> Validation flags VR-015 on the File Control; typical outcome is file rejection.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+822000000100091000010000000000000000002450501123456789                         123456780000001
+5220NORTHWIND SUPPLY                    1987654321CCDVENDOR PAY      261127   1123456780000002
+6220610000523300441          0000087500PO77812        BRIGHT TOOLS LLC        0123456780000002
+822000000100061000050000000000000000000875001987654321                         123456780000002
+9000002000001000000020009100001000000000000000000332550                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<ul>
+<li>VR-015: File Control: entry hash 0009100001 ≠ computed 0015200006</li>
+</ul>
+<h3>Scenario 9 — Incorrect Service Class Code</h3>
+<p><strong>Situation:</strong> A credits-only (220) batch accidentally contains a debit. <strong>Grouping:</strong> Should be either 200, or two batches (220 for the credit, 225 for the debit). <strong>Why:</strong> 220 allows only credit-side codes (BAT-003, VR-020). Also check the business purpose: debiting an employee under PAYROLL is unusual and may need its own description. <strong>Controls:</strong> Totals reconcile, so only the service-class check catches it.</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5220ACME CORP                           1123456789PPDPAYROLL         261127   1123456780000001
+6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001
+6270730000249988776655       0000005000EMP0057        JAMES OKAFOR            0123456780000002
+822000000200164000030000000050000000002450501123456789                         123456780000001
+9000001000001000000020016400003000000005000000000245050                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<ul>
+<li>VR-020: Line 4: debit code 27 in a 220 (credits-only) batch</li>
+</ul>
+<h3>Scenario 10 — Incorrect entry/addenda count and hash</h3>
+<p><strong>Situation:</strong> The batch control was generated before an addenda and a late entry were added. <strong>Grouping:</strong> One CCD batch with 2 entries and 1 addenda (count should be 3). <strong>Why:</strong> Count must include type 7 records (BAT-008); hash must include every entry's RDFI ID. <strong>Controls:</strong> Validation flags VR-010 (count 000001 vs 000003) and VR-011 (hash missing the late entry).</p>
+<pre><code>101 12345678011234567892611250900A094101SAMPLE BANK            SAMPLE SENDER                  
+5225ACME CORP                           1123456789CCDINVOICE         261127   1123456780000001
+627044000040501234567        0001250000INV20261188    CONTOSO PARTS INC       1123456780000001
+705RMR*IV*2026-1188**12500.00\                                                     00010000001
+6270610000523300441          0000022000INV20261190    BRIGHT TOOLS LLC        0123456780000002
+822500000100044000040000012720000000000000001123456789                         123456780000001
+9000001000001000000030010500009000001272000000000000000                                       
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+</code></pre>
+<ul>
+<li>VR-010: Batch 1: entry/addenda count 000001 ≠ computed 000003</li>
+<li>VR-011: Batch 1: entry hash 0004400004 ≠ computed 0010500009</li>
+</ul>
+<h2>Part 6 — Validation rules</h2>
+<p>Typical outcome column is an engineering recommendation; actual handling is institution policy.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Check</th>
+<th>Statement</th>
+<th>Typical outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VR-001</td>
+<td>Record length</td>
+<td>Every record is exactly 94 characters.</td>
+<td>Reject file</td>
+</tr>
+<tr>
+<td>VR-002</td>
+<td>Record sequence</td>
+<td>Order: 1, then one or more (5, 6/7…, 8) batches, then 9, then padding. A 6/7 outside a batch, a 5 without its 8, or a second 1 is invalid.</td>
+<td>Reject file</td>
+</tr>
+<tr>
+<td>VR-003</td>
+<td>File Header constants</td>
+<td>Priority 01, Record Size 094, Blocking Factor 10, Format Code 1.</td>
+<td>Reject file</td>
+</tr>
+<tr>
+<td>VR-004</td>
+<td>Routing check digit</td>
+<td>Weights 3,7,1,3,7,1,3,7 on RDFI ID digits; check digit = (10 − sum mod 10) mod 10.</td>
+<td>Reject entry/batch (institution policy)</td>
+</tr>
+<tr>
+<td>VR-005</td>
+<td>Numeric fields</td>
+<td>Numeric fields contain digits only, right-justified, zero-filled.</td>
+<td>Reject</td>
+</tr>
+<tr>
+<td>VR-006</td>
+<td>Trace prefix</td>
+<td>Entry trace begins with the batch Originating DFI Identification (forward entries).</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-007</td>
+<td>Addenda indicator</td>
+<td>Indicator 1 ⇔ an addenda record follows the entry.</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-008</td>
+<td>Addenda count limits</td>
+<td>PPD, CCD and WEB: at most one 05 addenda per entry (CTX supports up to 9,999; TEL allows none).</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-009</td>
+<td>Addenda sequence link</td>
+<td>Addenda 88–94 = last 7 digits of the entry trace.</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-010</td>
+<td>Batch count</td>
+<td>Batch Control Entry/Addenda Count = actual type 6 + 7 records.</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-011</td>
+<td>Batch hash</td>
+<td>Batch Control Entry Hash = Σ RDFI IDs mod 10^10.</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-012</td>
+<td>Batch totals</td>
+<td>Batch Control debit and credit totals = sums by transaction-code side.</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-013</td>
+<td>Header/control match</td>
+<td>Service Class, Company ID, ODFI ID, Batch Number equal between 5 and 8.</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-014</td>
+<td>File counts</td>
+<td>File Control batch count, entry/addenda count equal actual counts.</td>
+<td>Reject file</td>
+</tr>
+<tr>
+<td>VR-015</td>
+<td>File hash and totals</td>
+<td>File Control hash and totals equal sums of batch values.</td>
+<td>Reject file</td>
+</tr>
+<tr>
+<td>VR-016</td>
+<td>Block count</td>
+<td>Block Count = total lines incl. padding ÷ 10; total lines multiple of 10.</td>
+<td>Reject file</td>
+</tr>
+<tr>
+<td>VR-017</td>
+<td>Padding</td>
+<td>Only all-9 records after the File Control.</td>
+<td>Reject file</td>
+</tr>
+<tr>
+<td>VR-018</td>
+<td>SEC-specific layout</td>
+<td>Entry fields interpreted per SEC code (WEB 77–78 Payment Type Code; CIE name/ID swap).</td>
+<td>Reject entry</td>
+</tr>
+<tr>
+<td>VR-019</td>
+<td>CIE credit-only</td>
+<td>CIE entries use credit transaction codes only.</td>
+<td>Reject entry</td>
+</tr>
+<tr>
+<td>VR-020</td>
+<td>Service class consistency</td>
+<td>220 has no debit-side codes; 225 has no credit-side codes.</td>
+<td>Reject batch</td>
+</tr>
+<tr>
+<td>VR-021</td>
+<td>Prenote amount</td>
+<td>Prenote transaction codes carry zero amount.</td>
+<td>Reject entry</td>
+</tr>
+<tr>
+<td>VR-022</td>
+<td>Required descriptions</td>
+<td>PAYROLL / PURCHASE and other required descriptions used where required.</td>
+<td>Institution policy</td>
+</tr>
+<tr>
+<td>VR-023</td>
+<td>Same Day limit</td>
+<td>Same Day entries ≤ $1,000,000 each; no IAT.</td>
+<td>Reject/move to next day (institution policy)</td>
+</tr>
+<tr>
+<td>VR-024</td>
+<td>Duplicate file</td>
+<td>Origin, destination, creation date/time, File ID Modifier (and at FedACH, totals) identify duplicates.</td>
+<td>Reject file</td>
+</tr>
+</tbody>
+</table>
+<h2>Part 7 — Return and NOC codes</h2>
+<p>Titles are Nacha's wording from its public ISO 20022 returns mapping guide (Aug 2023). Categories are this reference's own grouping. Return timeframes and usage rules are in the licensed Nacha Operating Rules and are not reproduced here. Codes added or changed after Aug 2023 may be missing.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Title (Nacha)</th>
+<th>Category</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R01</td>
+<td>Insufficient funds</td>
+<td>Funds</td>
+</tr>
+<tr>
+<td>R02</td>
+<td>Account Closed</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R03</td>
+<td>No Account / Unable to Locate Account</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R04</td>
+<td>Invalid Account Number Structure</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R05</td>
+<td>Unauthorized Debit to Consumer Account Using Corporate SEC Code</td>
+<td>Unauthorized or disputed debit</td>
+</tr>
+<tr>
+<td>R06</td>
+<td>Returned per ODFI's Request</td>
+<td>Refused or permissible return</td>
+</tr>
+<tr>
+<td>R07</td>
+<td>Authorization Revoked by Customer</td>
+<td>Unauthorized or disputed debit</td>
+</tr>
+<tr>
+<td>R08</td>
+<td>Payment Stopped</td>
+<td>Stop payment</td>
+</tr>
+<tr>
+<td>R09</td>
+<td>Uncollected Funds</td>
+<td>Funds</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>Customer Advises Originator is Not Known to Receiver and/or Originator is Not Authorized by Receiver to Debit Receiver's Account</td>
+<td>Unauthorized or disputed debit</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Customer Advises Entry Not in Accordance with the Terms of the Authorization</td>
+<td>Unauthorized or disputed debit</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>Account Sold to Another DFI</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>Invalid ACH Routing Number</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>Representative Payee Deceased or Unable to Continue in That Capacity</td>
+<td>Deceased</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>Beneficiary or Account Holder (Other Than a Representative Payee) Deceased</td>
+<td>Deceased</td>
+</tr>
+<tr>
+<td>R16</td>
+<td>Account Frozen / Entry Returned Per OFAC Instruction</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R17</td>
+<td>File Record Edit Criteria / Entry with Invalid Account Number Initiated Under Questionable Circumstances / Return of Improperly Initiated Reversal</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R18</td>
+<td>Improper Effective Entry Date</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R19</td>
+<td>Amount Field Error</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R20</td>
+<td>Non-Transaction Account</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R21</td>
+<td>Invalid Company Identification</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R22</td>
+<td>Invalid Individual ID Number</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R23</td>
+<td>Credit Entry Refused by Receiver</td>
+<td>Refused or permissible return</td>
+</tr>
+<tr>
+<td>R24</td>
+<td>Duplicate Entry</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R25</td>
+<td>Addenda Error</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R26</td>
+<td>Mandatory Field Error</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R27</td>
+<td>Trace Number Error</td>
+<td>Entry or file error</td>
+</tr>
+<tr>
+<td>R28</td>
+<td>Routing Number Check Digit Error</td>
+<td>Account problem</td>
+</tr>
+<tr>
+<td>R29</td>
+<td>Corporate Customer Advises Not Authorized</td>
+<td>Unauthorized or disputed debit</td>
+</tr>
+<tr>
+<td>R30</td>
+<td>RDFI Not Participant in Check Truncation Program</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R31</td>
+<td>Permissible Return Entry (CCD and CTX only)</td>
+<td>Refused or permissible return</td>
+</tr>
+<tr>
+<td>R32</td>
+<td>RDFI Non-Settlement</td>
+<td>Settlement and participation</td>
+</tr>
+<tr>
+<td>R33</td>
+<td>Return of XCK Entry</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R34</td>
+<td>Limited Participation DFI</td>
+<td>Settlement and participation</td>
+</tr>
+<tr>
+<td>R35</td>
+<td>Return of Improper Debit Entry</td>
+<td>Refused or permissible return</td>
+</tr>
+<tr>
+<td>R36</td>
+<td>Return of Improper Credit Entry</td>
+<td>Refused or permissible return</td>
+</tr>
+<tr>
+<td>R37</td>
+<td>Source Document Presented for Payment</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R38</td>
+<td>Stop Payment on Source Document</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R39</td>
+<td>Improper Source Document / Source Document Presented for Payment</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R40</td>
+<td>Return of ENR Entry by Federal Government Agency</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R41</td>
+<td>Invalid Transaction Code</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R42</td>
+<td>Routing Number / Check Digit Error</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R43</td>
+<td>Invalid DFI Account Number</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R44</td>
+<td>Invalid Individual ID Number / Identification Number</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R45</td>
+<td>Invalid Individual Name / Company Name</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R46</td>
+<td>Invalid Representative Payee Indicator</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R47</td>
+<td>Duplicate Enrollment</td>
+<td>Federal government enrollment (ENR)</td>
+</tr>
+<tr>
+<td>R50</td>
+<td>State Law Affecting RCK Acceptance</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R51</td>
+<td>Item Related to RCK Entry is Ineligible or RCK Entry is Improper</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R52</td>
+<td>Stop Payment on Item Related to RCK Entry</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R53</td>
+<td>Item and RCK Entry Presented for Payment</td>
+<td>Check conversion and truncation</td>
+</tr>
+<tr>
+<td>R61</td>
+<td>Misrouted Return</td>
+<td>Dishonored return (by ODFI)</td>
+</tr>
+<tr>
+<td>R62</td>
+<td>Return of Erroneous or Reversing Debit</td>
+<td>Dishonored return (by ODFI)</td>
+</tr>
+<tr>
+<td>R67</td>
+<td>Duplicate Return</td>
+<td>Dishonored return (by ODFI)</td>
+</tr>
+<tr>
+<td>R68</td>
+<td>Untimely Return</td>
+<td>Dishonored return (by ODFI)</td>
+</tr>
+<tr>
+<td>R69</td>
+<td>Field Error(s)</td>
+<td>Dishonored return (by ODFI)</td>
+</tr>
+<tr>
+<td>R70</td>
+<td>Permissible Return Entry Not Accepted / Return Not Requested by ODFI</td>
+<td>Dishonored return (by ODFI)</td>
+</tr>
+<tr>
+<td>R71</td>
+<td>Misrouted Dishonored Return</td>
+<td>Contested dishonored return (by RDFI)</td>
+</tr>
+<tr>
+<td>R72</td>
+<td>Untimely Dishonored Return</td>
+<td>Contested dishonored return (by RDFI)</td>
+</tr>
+<tr>
+<td>R73</td>
+<td>Timely Original Return</td>
+<td>Contested dishonored return (by RDFI)</td>
+</tr>
+<tr>
+<td>R74</td>
+<td>Corrected Return</td>
+<td>Contested dishonored return (by RDFI)</td>
+</tr>
+<tr>
+<td>R75</td>
+<td>Return Not a Duplicate</td>
+<td>Contested dishonored return (by RDFI)</td>
+</tr>
+<tr>
+<td>R76</td>
+<td>No Errors Found</td>
+<td>Contested dishonored return (by RDFI)</td>
+</tr>
+<tr>
+<td>R77</td>
+<td>Non-Acceptance of R62 Dishonored Return</td>
+<td>Contested dishonored return (by RDFI)</td>
+</tr>
+<tr>
+<td>R80</td>
+<td>IAT Entry Coding Error</td>
+<td>International (IAT)</td>
+</tr>
+<tr>
+<td>R81</td>
+<td>Non-Participant in IAT Program</td>
+<td>International (IAT)</td>
+</tr>
+<tr>
+<td>R82</td>
+<td>Invalid Foreign Receiving DFI Identification</td>
+<td>International (IAT)</td>
+</tr>
+<tr>
+<td>R83</td>
+<td>Foreign Receiving DFI Unable to Settle</td>
+<td>International (IAT)</td>
+</tr>
+<tr>
+<td>R84</td>
+<td>Entry Not Processed by Gateway</td>
+<td>International (IAT)</td>
+</tr>
+<tr>
+<td>R85</td>
+<td>Incorrectly Coded Outbound International Payment</td>
+<td>International (IAT)</td>
+</tr>
+</tbody>
+</table>
+<p>Titles from Nacha's public ISO 20022 returns mapping guide (Aug 2023).</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Title</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C01</td>
+<td>Incorrect DFI Account Number</td>
+</tr>
+<tr>
+<td>C02</td>
+<td>Incorrect Routing Number</td>
+</tr>
+<tr>
+<td>C03</td>
+<td>Incorrect Routing Number and Incorrect DFI Account Number</td>
+</tr>
+<tr>
+<td>C05</td>
+<td>Incorrect Transaction Code</td>
+</tr>
+<tr>
+<td>C06</td>
+<td>Incorrect DFI Account Number and Incorrect Transaction Code</td>
+</tr>
+<tr>
+<td>C07</td>
+<td>Incorrect Routing Number, Incorrect DFI Account Number, and Incorrect Transaction Code</td>
+</tr>
+<tr>
+<td>C08</td>
+<td>Incorrect Receiving DFI Identification (IAT only)</td>
+</tr>
+<tr>
+<td>C09</td>
+<td>Incorrect Individual Identification Number / Incorrect Receiver Identification Number</td>
+</tr>
+<tr>
+<td>C13</td>
+<td>Addenda Format Error</td>
+</tr>
+<tr>
+<td>C14</td>
+<td>Incorrect SEC Code for Outbound International Payment</td>
+</tr>
+</tbody>
+</table>
+<h2>Part 8 — Sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://achdevguide.nacha.org/ach-file-overview">Nacha ACH Guide for Developers — ACH File Overview</a></td>
+<td>Record order, formatting, blocking, transaction and service class codes, batching</td>
+</tr>
+<tr>
+<td><a href="https://achdevguide.nacha.org/ach-file-details">Nacha ACH Guide for Developers — ACH File Details</a></td>
+<td>Record layouts, SEC code descriptions</td>
+</tr>
+<tr>
+<td><a href="https://www.nacha.org/rules/risk-management-topics-company-entry-descriptions">Nacha — Company Entry Descriptions</a></td>
+<td>PAYROLL and PURCHASE</td>
+</tr>
+<tr>
+<td><a href="https://www.nacha.org/micro-entries">Nacha — Micro-Entries</a></td>
+<td>ACCTVERIFY</td>
+</tr>
+<tr>
+<td><a href="https://www.nacha.org/system/files/2023-08/NACHA_ISO20022_Guide_camt.053_returns%2008-09-23.pdf">Nacha ISO 20022 Guide — ACH returns (camt.053)</a></td>
+<td>Return and change code titles; return (99) and NOC (98) addenda layouts and how a return entry is built; CIE entry positions</td>
+</tr>
+<tr>
+<td><a href="https://www.nacha.org/system/files/2025-03/Proposed%20Modifications%20to%20the%20Rules_0.pdf">Nacha Request for Comment — IATs and Related Topics (March 2025)</a></td>
+<td>Definitions of all 23 SEC codes</td>
+</tr>
+<tr>
+<td><a href="https://www.fiscal.treasury.gov/data/FMSv48/PIRSRFv10/Library/AttributeDataDictionary.html">U.S. Treasury, Bureau of the Fiscal Service — data registry, ACH_TransactionCode</a></td>
+<td>Full transaction-code list (public domain)</td>
+</tr>
+<tr>
+<td><a href="https://bnd.nd.gov/pdf/cashplus_ach_overview.pdf">Bank of North Dakota — ACH overview</a></td>
+<td>Cross-check of loan transaction codes 51–56</td>
+</tr>
+<tr>
+<td><a href="https://www.nacha.org/system/files/2023-04/IAT-Specific-Data-Elements.pdf">Nacha — IAT Specific Data Elements</a></td>
+<td>IAT addenda count</td>
+</tr>
+<tr>
+<td><a href="https://www.nacha.org/rules/ach-network-risk-and-enforcement-topics">Nacha — ACH Network Risk and Enforcement Topics</a></td>
+<td>Return rate levels</td>
+</tr>
+<tr>
+<td><a href="https://www.frbservices.org/resources/resource-centers/same-day-ach-resource-center/fedach-processing-schedule/">Federal Reserve — FedACH Processing Schedule</a></td>
+<td>Deadlines and settlement times</td>
+</tr>
+<tr>
+<td><a href="https://www.frbservices.org/financial-services/ach/same-day-service.html">Federal Reserve — FedACH SameDay Service</a></td>
+<td>Same Day eligibility</td>
+</tr>
+<tr>
+<td><a href="https://www.frbservices.org/financial-services/ach/fedpayments-reporter/on-us-inclusion-interface-guide.html">Federal Reserve — On-us Inclusion Interface Guide</a></td>
+<td>Immediate Destination and Origin at FedACH</td>
+</tr>
+<tr>
+<td><a href="https://www.nacha.org/rules">Nacha Operating Rules</a></td>
+<td>Not used. The authoritative, licensed rules — consult them for anything this reference leaves out</td>
+</tr>
+</tbody>
+</table></body></html>

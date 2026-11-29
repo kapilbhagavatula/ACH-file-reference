@@ -1,65 +1,503 @@
 {
- "schema": "ach-file-intelligence/return-codes@1",
- "knowledge_version": "1.0.0",
- "generated": "2026-11-26",
- "authority": "RULES",
- "note": "Partial list; confirm codes and timeframes against Rules Appendix Four.",
- "window_rule": "2 banking days = available to ODFI by opening of business on the 2nd banking day after settlement; extended return = 60 calendar days",
+ "schema": "ach-file-intelligence/return-codes@2",
+ "knowledge_version": "1.3.0",
+ "generated": "2026-11-29",
+ "source": "Nacha ISO 20022 Guide to Mapping U.S. ACH Returns (camt.053), Aug 2023 (S06): code titles",
+ "note": "Titles are Nacha's wording from its public ISO 20022 returns mapping guide (Aug 2023). Categories are this reference's own grouping. Return timeframes and usage rules are in the licensed Nacha Operating Rules and are not reproduced here. Codes added or changed after Aug 2023 may be missing.",
  "codes": [
   {
    "code": "R01",
-   "meaning": "Insufficient funds",
-   "window": "2 banking days"
+   "title": "Insufficient funds",
+   "category": "Funds",
+   "title_authority": "PUB",
+   "title_source": "S06"
   },
   {
    "code": "R02",
-   "meaning": "Account closed",
-   "window": "2 banking days"
+   "title": "Account Closed",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06",
+   "return_rate": "Administrative return rate (3.0%) — PUB S13"
   },
   {
    "code": "R03",
-   "meaning": "No account / unable to locate account",
-   "window": "2 banking days"
+   "title": "No Account / Unable to Locate Account",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06",
+   "return_rate": "Administrative return rate (3.0%) — PUB S13"
   },
   {
    "code": "R04",
-   "meaning": "Invalid account number structure",
-   "window": "2 banking days"
+   "title": "Invalid Account Number Structure",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06",
+   "return_rate": "Administrative return rate (3.0%) — PUB S13"
   },
   {
    "code": "R05",
-   "meaning": "Unauthorized debit to consumer account using a corporate SEC code",
-   "window": "60 calendar days"
+   "title": "Unauthorized Debit to Consumer Account Using Corporate SEC Code",
+   "category": "Unauthorized or disputed debit",
+   "title_authority": "PUB",
+   "title_source": "S06"
   },
   {
    "code": "R06",
-   "meaning": "Returned per ODFI request",
-   "window": "Per Rules"
+   "title": "Returned per ODFI's Request",
+   "category": "Refused or permissible return",
+   "title_authority": "PUB",
+   "title_source": "S06"
   },
   {
    "code": "R07",
-   "meaning": "Authorization revoked by customer",
-   "window": "60 calendar days"
+   "title": "Authorization Revoked by Customer",
+   "category": "Unauthorized or disputed debit",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R08",
+   "title": "Payment Stopped",
+   "category": "Stop payment",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R09",
+   "title": "Uncollected Funds",
+   "category": "Funds",
+   "title_authority": "PUB",
+   "title_source": "S06"
   },
   {
    "code": "R10",
-   "meaning": "Customer advises not authorized",
-   "window": "60 calendar days"
+   "title": "Customer Advises Originator is Not Known to Receiver and/or Originator is Not Authorized by Receiver to Debit Receiver's Account",
+   "category": "Unauthorized or disputed debit",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R11",
+   "title": "Customer Advises Entry Not in Accordance with the Terms of the Authorization",
+   "category": "Unauthorized or disputed debit",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R12",
+   "title": "Account Sold to Another DFI",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R13",
+   "title": "Invalid ACH Routing Number",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R14",
+   "title": "Representative Payee Deceased or Unable to Continue in That Capacity",
+   "category": "Deceased",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R15",
+   "title": "Beneficiary or Account Holder (Other Than a Representative Payee) Deceased",
+   "category": "Deceased",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R16",
+   "title": "Account Frozen / Entry Returned Per OFAC Instruction",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R17",
+   "title": "File Record Edit Criteria / Entry with Invalid Account Number Initiated Under Questionable Circumstances / Return of Improperly Initiated Reversal",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R18",
+   "title": "Improper Effective Entry Date",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R19",
+   "title": "Amount Field Error",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R20",
+   "title": "Non-Transaction Account",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R21",
+   "title": "Invalid Company Identification",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R22",
+   "title": "Invalid Individual ID Number",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R23",
+   "title": "Credit Entry Refused by Receiver",
+   "category": "Refused or permissible return",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R24",
+   "title": "Duplicate Entry",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R25",
+   "title": "Addenda Error",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R26",
+   "title": "Mandatory Field Error",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R27",
+   "title": "Trace Number Error",
+   "category": "Entry or file error",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R28",
+   "title": "Routing Number Check Digit Error",
+   "category": "Account problem",
+   "title_authority": "PUB",
+   "title_source": "S06"
   },
   {
    "code": "R29",
-   "meaning": "Corporate customer advises not authorized",
-   "window": "2 banking days"
+   "title": "Corporate Customer Advises Not Authorized",
+   "category": "Unauthorized or disputed debit",
+   "title_authority": "PUB",
+   "title_source": "S06"
   },
   {
-   "code": "R61, R67–R70",
-   "meaning": "Dishonored returns (ODFI)",
-   "window": "Per Rules"
+   "code": "R30",
+   "title": "RDFI Not Participant in Check Truncation Program",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
   },
   {
-   "code": "R71–R77",
-   "meaning": "Contested dishonored returns (RDFI)",
-   "window": "Per Rules"
+   "code": "R31",
+   "title": "Permissible Return Entry (CCD and CTX only)",
+   "category": "Refused or permissible return",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R32",
+   "title": "RDFI Non-Settlement",
+   "category": "Settlement and participation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R33",
+   "title": "Return of XCK Entry",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R34",
+   "title": "Limited Participation DFI",
+   "category": "Settlement and participation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R35",
+   "title": "Return of Improper Debit Entry",
+   "category": "Refused or permissible return",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R36",
+   "title": "Return of Improper Credit Entry",
+   "category": "Refused or permissible return",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R37",
+   "title": "Source Document Presented for Payment",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R38",
+   "title": "Stop Payment on Source Document",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R39",
+   "title": "Improper Source Document / Source Document Presented for Payment",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R40",
+   "title": "Return of ENR Entry by Federal Government Agency",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R41",
+   "title": "Invalid Transaction Code",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R42",
+   "title": "Routing Number / Check Digit Error",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R43",
+   "title": "Invalid DFI Account Number",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R44",
+   "title": "Invalid Individual ID Number / Identification Number",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R45",
+   "title": "Invalid Individual Name / Company Name",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R46",
+   "title": "Invalid Representative Payee Indicator",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R47",
+   "title": "Duplicate Enrollment",
+   "category": "Federal government enrollment (ENR)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R50",
+   "title": "State Law Affecting RCK Acceptance",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R51",
+   "title": "Item Related to RCK Entry is Ineligible or RCK Entry is Improper",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06",
+   "title_note": "Title garbled in source text; wording here reconstructed — verify"
+  },
+  {
+   "code": "R52",
+   "title": "Stop Payment on Item Related to RCK Entry",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R53",
+   "title": "Item and RCK Entry Presented for Payment",
+   "category": "Check conversion and truncation",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R61",
+   "title": "Misrouted Return",
+   "category": "Dishonored return (by ODFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R62",
+   "title": "Return of Erroneous or Reversing Debit",
+   "category": "Dishonored return (by ODFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R67",
+   "title": "Duplicate Return",
+   "category": "Dishonored return (by ODFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R68",
+   "title": "Untimely Return",
+   "category": "Dishonored return (by ODFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R69",
+   "title": "Field Error(s)",
+   "category": "Dishonored return (by ODFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R70",
+   "title": "Permissible Return Entry Not Accepted / Return Not Requested by ODFI",
+   "category": "Dishonored return (by ODFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R71",
+   "title": "Misrouted Dishonored Return",
+   "category": "Contested dishonored return (by RDFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R72",
+   "title": "Untimely Dishonored Return",
+   "category": "Contested dishonored return (by RDFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R73",
+   "title": "Timely Original Return",
+   "category": "Contested dishonored return (by RDFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R74",
+   "title": "Corrected Return",
+   "category": "Contested dishonored return (by RDFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R75",
+   "title": "Return Not a Duplicate",
+   "category": "Contested dishonored return (by RDFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R76",
+   "title": "No Errors Found",
+   "category": "Contested dishonored return (by RDFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R77",
+   "title": "Non-Acceptance of R62 Dishonored Return",
+   "category": "Contested dishonored return (by RDFI)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R80",
+   "title": "IAT Entry Coding Error",
+   "category": "International (IAT)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R81",
+   "title": "Non-Participant in IAT Program",
+   "category": "International (IAT)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R82",
+   "title": "Invalid Foreign Receiving DFI Identification",
+   "category": "International (IAT)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R83",
+   "title": "Foreign Receiving DFI Unable to Settle",
+   "category": "International (IAT)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R84",
+   "title": "Entry Not Processed by Gateway",
+   "category": "International (IAT)",
+   "title_authority": "PUB",
+   "title_source": "S06"
+  },
+  {
+   "code": "R85",
+   "title": "Incorrectly Coded Outbound International Payment",
+   "category": "International (IAT)",
+   "title_authority": "PUB",
+   "title_source": "S06"
   }
  ]
 }

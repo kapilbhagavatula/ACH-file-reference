@@ -1,6 +1,6 @@
 # Open questions
 
-Unresolved technical, Nacha-interpretation and product questions. Each has an owner type and what would close it. Last reviewed 2026-11-26.
+Unresolved technical, Nacha-interpretation and product questions. Each has an owner type and what would close it. Last reviewed 2026-11-29. Questions that could only be closed with the licensed Operating Rules (Q1, Q2, Q3, Q6, Q7, Q10) are out of scope since v1.2.0: that content was removed rather than verified.
 
 ## Nacha and network interpretation
 
@@ -23,9 +23,9 @@ Unresolved technical, Nacha-interpretation and product questions. Each has an ow
 | # | Question | Default if not decided |
 | --- | --- | --- |
 | P1 | ~~Rename the repo?~~ **Decided 2026-11-26: rename to `ACH-reference`.** | — |
-| P2 | ~~Which ChatGPT workflow?~~ **Decided 2026-11-26: Agent Skills ZIP (SKILL.md) for use in a ChatGPT plugin, plus a single-file PDF.** Confirm your workspace allows skill uploading. | — |
+| P2 | ~~Which ChatGPT workflow?~~ **Decided 2026-11-29: no plugin; ChatGPT reads `reference.html` on the website.** | — |
 | P3 | Data format for the shared model: JSON (one file per record type) or a single JSON/CSV? | JSON per record type plus a generated CSV export |
-| P4 | Does Rules-licensed content (`RULES`) stay visible on the public site with a label, or move to the private plugin pack only? | Stay visible, clearly labelled, no verbatim Rules text |
+| P4 | ~~Rules-licensed content?~~ **Decided 2026-11-29: removed; public sources only.** | — |
 | P5 | Keep the learning content (modules, Q&A, quiz bank) as a "Learn" section in the new product, or archive it? | Keep as a Learn section; it's part of the portfolio value |
 | P6 | Vendor marked and DOMPurify into the repo instead of loading from jsDelivr? | Vendor them in Phase 2 |
 | P7 | ~~Who verifies RULES items?~~ **Decided 2026-11-26: no internal verification; all content is directional and must be approved by Nacha experts (AAPs). Items stay labelled.** | — |

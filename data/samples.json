@@ -1,0 +1,181 @@
+{
+ "schema": "ach-file-intelligence/samples@1",
+ "generated": "2026-11-29",
+ "note": "All data fictional (ILL).",
+ "summary_full_file": {
+  "batches": [
+   {
+    "batch": 1,
+    "company": "ACME CORP",
+    "company_id": "1123456789",
+    "sec": "PPD",
+    "desc": "PAYROLL",
+    "eff": "261125",
+    "scc": "220",
+    "entries": 2,
+    "entry_addenda_count": 3,
+    "hash": "0016400003",
+    "debits": 0,
+    "credits": 443775
+   },
+   {
+    "batch": 2,
+    "company": "ACME CORP",
+    "company_id": "1123456789",
+    "sec": "CCD",
+    "desc": "INVOICE",
+    "eff": "261125",
+    "scc": "225",
+    "entries": 1,
+    "entry_addenda_count": 2,
+    "hash": "0005300003",
+    "debits": 1250000,
+    "credits": 0
+   },
+   {
+    "batch": 3,
+    "company": "ACME CORP",
+    "company_id": "1123456789",
+    "sec": "WEB",
+    "desc": "PURCHASE",
+    "eff": "261125",
+    "scc": "225",
+    "entries": 1,
+    "entry_addenda_count": 1,
+    "hash": "0004400004",
+    "debits": 8999,
+    "credits": 0
+   }
+  ],
+  "file": {
+   "batch_count": 3,
+   "block_count": 2,
+   "entry_addenda_count": 6,
+   "hash": "0026100010",
+   "debits": 1258999,
+   "credits": 443775,
+   "lines": 20
+  }
+ },
+ "samples": {
+  "full_file": {
+   "title": "Complete sample file: three batches, 20 lines",
+   "note": "",
+   "lines": [
+    "101 12345678011234567892611242015A094101SAMPLE BANK            ACME CORP                      ",
+    "5220ACME CORP                           1123456789PPDPAYROLL   NOV 25261125   1123456780000001",
+    "6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001",
+    "6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            1123456780000002",
+    "705PAY PERIOD 11/08-11/21 NET PAY                                                  00010000002",
+    "822000000300164000030000000000000000004437751123456789                         123456780000001",
+    "5225ACME CORP                           1123456789CCDINVOICE   NOV 25261125   1123456780000002",
+    "627053000031501234567        0001250000INV20261188    NORTHWIND SUPPLY LLC    1123456780000003",
+    "705RMR*IV*2026-1188**12500.00\\                                                     00010000003",
+    "822500000200053000030000012500000000000000001123456789                         123456780000002",
+    "5225ACME CORP                           1123456789WEBPURCHASE        261125   1123456780000003",
+    "6270440000407700112233       0000008999ORD558812      PRIYA SHAH            S 0123456780000004",
+    "822500000100044000040000000089990000000000001123456789                         123456780000003",
+    "9000003000002000000060026100010000001258999000000443775                                       ",
+    "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+    "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+   ]
+  },
+  "file_header": {
+   "title": "File Header",
+   "note": "",
+   "lines": [
+    "101 12345678011234567892611242015A094101SAMPLE BANK            ACME CORP                      "
+   ]
+  },
+  "batch_header_ppd": {
+   "title": "Batch Header — PPD payroll",
+   "note": "",
+   "lines": [
+    "5220ACME CORP                           1123456789PPDPAYROLL   NOV 25261125   1123456780000001"
+   ]
+  },
+  "entry_ppd": {
+   "title": "Entry Detail — PPD credit",
+   "note": "",
+   "lines": [
+    "6220910000194433221100       0000245050EMP0042        MARIA GARCIA            0123456780000001"
+   ]
+  },
+  "entry_with_addenda": {
+   "title": "Entry with its 05 addenda",
+   "note": "",
+   "lines": [
+    "6320730000249988776655       0000198725EMP0057        JAMES OKAFOR            1123456780000002",
+    "705PAY PERIOD 11/08-11/21 NET PAY                                                  00010000002"
+   ]
+  },
+  "batch_control": {
+   "title": "Batch Control — batch 1",
+   "note": "",
+   "lines": [
+    "822000000300164000030000000000000000004437751123456789                         123456780000001"
+   ]
+  },
+  "file_control": {
+   "title": "File Control",
+   "note": "",
+   "lines": [
+    "9000003000002000000060026100010000001258999000000443775                                       "
+   ]
+  },
+  "entry_web": {
+   "title": "Entry Detail — WEB debit",
+   "note": "",
+   "lines": [
+    "6270440000407700112233       0000008999ORD558812      PRIYA SHAH            S 0123456780000004"
+   ]
+  },
+  "seven_headers": {
+   "title": "Seven File Headers sent to the Fed on one day",
+   "note": "FFFFFFFFF is a placeholder: the real Federal Reserve routing number comes from each bank's FedACH setup.",
+   "lines": [
+    "101 FFFFFFFFF 1234567802611250200A094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00001",
+    "101 FFFFFFFFF 1234567802611250600B094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00002",
+    "101 FFFFFFFFF 1234567802611250930C094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00003",
+    "101 FFFFFFFFF 1234567802611251200D094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00004",
+    "101 FFFFFFFFF 1234567802611251430E094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00005",
+    "101 FFFFFFFFF 1234567802611251700F094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00006",
+    "101 FFFFFFFFF 1234567802611252100G094101FEDERAL RESERVE BANK   DIGITAL FIRST BANK     DFB00007"
+   ]
+  },
+  "short_account": {
+   "title": "A 4-digit account number, left-justified",
+   "note": "",
+   "lines": [
+    "6220910000191234             0000245050EMP0042        MARIA GARCIA            0123456780000001"
+   ]
+  },
+  "cie": {
+   "title": "CIE batch header and entry",
+   "note": "",
+   "lines": [
+    "5220BILLPAY SVC                         1987654321CIEBILL PMT        261125   1123456780000001",
+    "6220610000521000200030       0000015475SHAH PRIYA     4417-0098-2231          0123456780000001"
+   ]
+  },
+  "return_addenda": {
+   "title": "Return of the first payroll entry (R03): entry detail and type 99 addenda",
+   "note": "The entry is copied from the original except: transaction code 22 → 21 (return of a checking credit), positions 4–12 now hold the original ODFI (12345678 + check digit), and the returning bank's own trace number. Positions 80–94 of the addenda show the return entry's own trace number, as bank file specifications commonly do; Nacha's public mapping guide shows this field as 'leave blank'. Confirm with your ACH processor.",
+   "lines": [
+    "6211234567804433221100       0000245050EMP0042        MARIA GARCIA            1091000010000001",
+    "799R03123456780000001      09100001                                            091000010000001"
+   ]
+  },
+  "noc_addenda": {
+   "title": "NOC addenda (type 98) — C01, corrected account number",
+   "note": "The corrected account number sits left-justified in positions 36–64.",
+   "lines": [
+    "798C01123456780000001      091000011234567890                                  091000010000002"
+   ]
+  }
+ }
+}

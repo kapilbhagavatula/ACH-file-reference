@@ -1,284 +1,318 @@
 {
- "schema": "ach-file-intelligence/sec-codes@1",
- "knowledge_version": "1.0.0",
- "generated": "2026-11-26",
- "note": "Codes listed are those covered by this knowledge base. Names, statuses and details beyond PPD/CCD/WEB/CIE need verification against the current Nacha Rules; no code is marked retired here because retirement status was not verified.",
+ "schema": "ach-file-intelligence/sec-codes@2",
+ "knowledge_version": "1.3.0",
+ "generated": "2026-11-29",
+ "source": "Nacha ACH Guide for Developers — Commonly Used SEC Codes (S02); full list of 23 codes from Nacha's public Request for Comment, March 2025 (S16)",
+ "note": "All 23 SEC codes defined by Nacha (per its public March 2025 Request for Comment). PPD, CCD, WEB and CIE are covered field by field; the rest are described by purpose only.",
  "codes": [
   {
-   "code": "PPD",
-   "name": "Prearranged Payment and Deposit",
-   "purpose": "Consumer credits (payroll, pensions, refunds) and pre-authorized consumer debits",
-   "receiver": "Consumer",
-   "direction": "Credit or debit",
-   "entry_layout": "ED_PPD_CCD",
-   "addenda": "0 or 1 type 05",
+   "code": "ACK",
+   "name": "ACH Payment Acknowledgment",
+   "purpose": "Non-monetary entry an RDFI may send to acknowledge receipt of a CCD credit",
+   "receiver": "Business (Originator)",
+   "direction": "Non-monetary",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
    "authority": "PUB",
-   "coverage": "Detailed",
-   "notes": "Wage credits use PAYROLL. Debit authorization: written and signed or similarly authenticated (RULES)."
-  },
-  {
-   "code": "CCD",
-   "name": "Corporate Credit or Debit",
-   "purpose": "Business-to-business payments, collections, cash concentration",
-   "receiver": "Non-consumer",
-   "direction": "Credit or debit",
-   "entry_layout": "ED_PPD_CCD",
-   "addenda": "0 or 1 type 05 (\"CCD+\")",
-   "authority": "PUB",
-   "coverage": "Detailed",
-   "notes": "Fields 7/8 named Identification Number / Receiving Company Name. HCCLAIMPMT for Health Care EFT. Corporate unauthorized return R29 (RULES)."
-  },
-  {
-   "code": "WEB",
-   "name": "Internet-Initiated/Mobile Entry",
-   "purpose": "Consumer debits authorized online or on mobile; person-to-person credits",
-   "receiver": "Consumer",
-   "direction": "Debit; credit only for P2P",
-   "entry_layout": "ED_WEB_TEL",
-   "addenda": "0 or 1 type 05",
-   "authority": "PUB",
-   "coverage": "Detailed",
-   "notes": "77–78 Payment Type Code. Fraud screening incl. account validation on first use. PURCHASE for online purchases of physical goods."
-  },
-  {
-   "code": "CIE",
-   "name": "Customer Initiated Entry",
-   "purpose": "Consumer-initiated credit to a biller through a bill-payment service provider",
-   "receiver": "Non-consumer (biller)",
-   "direction": "Credit only",
-   "entry_layout": "ED_CIE_MTE",
-   "addenda": "0 or 1 type 05",
-   "authority": "PUB",
-   "coverage": "Detailed",
-   "notes": "Name 40–54 (15) and ID 55–76 (22) swapped versus PPD."
-  },
-  {
-   "code": "TEL",
-   "name": "Telephone-Initiated Entry",
-   "purpose": "Consumer debits authorized by phone",
-   "receiver": "Consumer",
-   "direction": "Debit",
-   "entry_layout": "ED_WEB_TEL",
-   "addenda": "None (indicator 0)",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": "Payment Type Code in 77–78."
-  },
-  {
-   "code": "CTX",
-   "name": "Corporate Trade Exchange",
-   "purpose": "B2B payments with extensive remittance (ANSI ASC X12, e.g. 820)",
-   "receiver": "Non-consumer",
-   "direction": "Credit or debit",
-   "entry_layout": "Own layout (not modeled)",
-   "addenda": "Up to 9,999 type 05",
-   "authority": "PUB",
-   "coverage": "Overview",
-   "notes": "55–58 Number of Addenda Records; 59–74 Receiving Company Name/ID (RULES)."
-  },
-  {
-   "code": "IAT",
-   "name": "International ACH Transaction",
-   "purpose": "Payments involving a financial agency outside U.S. territorial jurisdiction",
-   "receiver": "Any",
-   "direction": "Credit or debit",
-   "entry_layout": "Own batch header and entry (not modeled)",
-   "addenda": "7–12 (types 10–16 mandatory; 17, 18 optional)",
-   "authority": "PUB",
-   "coverage": "Overview",
-   "notes": "Not eligible for Same Day ACH. Layout details RULES."
-  },
-  {
-   "code": "POS",
-   "name": "Point-of-Sale Entry",
-   "purpose": "Debit at an electronic terminal",
-   "receiver": "Consumer",
-   "direction": "Debit (mostly)",
-   "entry_layout": "Own layout (not modeled)",
-   "addenda": "Type 02",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "SHR",
-   "name": "Shared Network Transaction",
-   "purpose": "Card transaction through a shared network",
-   "receiver": "Consumer",
-   "direction": "Debit (mostly)",
-   "entry_layout": "Own layout (not modeled)",
-   "addenda": "Type 02",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "MTE",
-   "name": "Machine Transfer Entry",
-   "purpose": "ATM transfers",
-   "receiver": "Consumer",
-   "direction": "Credit or debit",
-   "entry_layout": "ED_CIE_MTE (name/ID swap)",
-   "addenda": "Type 02",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "ARC",
-   "name": "Accounts Receivable Entry",
-   "purpose": "Consumer check received by mail/drop box converted to ACH debit",
-   "receiver": "Consumer",
-   "direction": "Debit",
-   "entry_layout": "Check Serial Number in 40–54 (not modeled)",
-   "addenda": "None",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "BOC",
-   "name": "Back Office Conversion",
-   "purpose": "Check converted in the back office after point-of-purchase receipt",
-   "receiver": "Consumer or business",
-   "direction": "Debit",
-   "entry_layout": "Check Serial Number in 40–54 (not modeled)",
-   "addenda": "None",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "POP",
-   "name": "Point-of-Purchase Entry",
-   "purpose": "Check converted at the point of purchase",
-   "receiver": "Consumer",
-   "direction": "Debit",
-   "entry_layout": "40–54 holds check serial + terminal city/state (not modeled)",
-   "addenda": "None",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "RCK",
-   "name": "Re-presented Check Entry",
-   "purpose": "Returned paper check re-presented as ACH debit",
-   "receiver": "Consumer",
-   "direction": "Debit",
-   "entry_layout": "Check Serial Number (not modeled)",
-   "addenda": "None",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "XCK",
-   "name": "Destroyed Check Entry",
-   "purpose": "Item for a destroyed or lost check",
-   "receiver": "Any",
-   "direction": "Debit",
-   "entry_layout": "Not modeled",
-   "addenda": "None",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": "Uncommon."
-  },
-  {
-   "code": "ENR",
-   "name": "Automated Enrollment Entry",
-   "purpose": "Enrollment for federal government benefit payments",
-   "receiver": "Federal agency",
-   "direction": "Zero-dollar",
-   "entry_layout": "PPD-style + structured 05 addenda",
-   "addenda": "Type 05, structured",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": "AUTOENROLL description for automated enrollment."
-  },
-  {
-   "code": "DNE",
-   "name": "Death Notification Entry",
-   "purpose": "Federal agency notice of a beneficiary's death",
-   "receiver": "Bank / account holder",
-   "direction": "Zero-dollar",
-   "entry_layout": "Structured 05 addenda",
-   "addenda": "Type 05, structured",
-   "authority": "RULES",
-   "coverage": "Overview",
-   "notes": ""
-  },
-  {
-   "code": "COR",
-   "name": "Notification of Change / Refused NOC",
-   "purpose": "RDFI tells ODFI to correct data; ODFI may refuse",
-   "receiver": "ODFI",
-   "direction": "Zero-dollar",
-   "entry_layout": "Return-style entry + type 98",
-   "addenda": "Type 98",
-   "authority": "RULES",
-   "coverage": "Detailed (addenda)",
-   "notes": ""
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
   },
   {
    "code": "ADV",
    "name": "Automated Accounting Advice",
-   "purpose": "ACH Operator accounting advice to banks",
-   "receiver": "Bank",
-   "direction": "Advice",
-   "entry_layout": "Own layout (not modeled)",
-   "addenda": "None",
-   "authority": "RULES",
+   "purpose": "Non-monetary advice from an ACH Operator giving a DFI its ACH accounting information in machine-readable form; optional and on request",
+   "receiver": "Financial institution",
+   "direction": "Non-monetary",
    "coverage": "Overview",
-   "notes": "Originator Status Code 0."
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
   },
   {
-   "code": "ACK",
-   "name": "Acknowledgment Entry (CCD)",
-   "purpose": "Zero-dollar acknowledgment of a CCD credit",
-   "receiver": "Originator",
-   "direction": "Zero-dollar",
-   "entry_layout": "Not modeled",
-   "addenda": "0 or 1",
-   "authority": "RULES",
+   "code": "ARC",
+   "name": "Accounts Receivable Entry",
+   "purpose": "Single debit converting an eligible bill-payment check received by mail, at a lockbox, or in person",
+   "receiver": "Consumer",
+   "direction": "Debit",
    "coverage": "Overview",
-   "notes": ""
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
   },
   {
    "code": "ATX",
-   "name": "Financial EDI Acknowledgment (CTX)",
-   "purpose": "Zero-dollar acknowledgment of a CTX credit",
-   "receiver": "Originator",
-   "direction": "Zero-dollar",
-   "entry_layout": "Not modeled",
-   "addenda": "Addenda allowed",
-   "authority": "RULES",
+   "name": "Financial EDI Acknowledgment",
+   "purpose": "Non-monetary entry an RDFI may send to acknowledge receipt of a CTX credit",
+   "receiver": "Business (Originator)",
+   "direction": "Non-monetary",
    "coverage": "Overview",
-   "notes": ""
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  {
+   "code": "BOC",
+   "name": "Back Office Conversion",
+   "purpose": "Single debit based on a check taken at the point of purchase or a manned bill-payment location, converted later in back-office processing",
+   "receiver": "Consumer or business",
+   "direction": "Debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "CCD",
+   "name": "Corporate Credit or Debit",
+   "purpose": "Single or recurring corporate-to-corporate credit or debit: vendor payments, cash concentration, payroll or other disbursement accounts. May carry one addenda record (CCD+)",
+   "receiver": "Business",
+   "direction": "Credit or debit",
+   "coverage": "Detailed",
+   "entry_layout": "ED_PPD_CCD",
+   "addenda": "0 or 1 (type 05)",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "CIE",
+   "name": "Customer Initiated Entry",
+   "purpose": "Consumer-initiated credit through a bill payment service provider to pay bills",
+   "receiver": "Business (biller)",
+   "direction": "Credit",
+   "coverage": "Detailed",
+   "entry_layout": "ED_CIE",
+   "addenda": "0 or 1 (type 05)",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "COR",
+   "name": "Notification of Change or Refused Notification of Change",
+   "purpose": "Automated NOC sent by an RDFI when entry information is wrong, or a refused NOC sent back by an ODFI",
+   "receiver": "Financial institution",
+   "direction": "Non-monetary",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  {
+   "code": "CTX",
+   "name": "Corporate Trade Exchange",
+   "purpose": "Single or recurring corporate credit or debit that supports up to 9,999 addenda records, often used between trading partners",
+   "receiver": "Business",
+   "direction": "Credit or debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Up to 9,999",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "DNE",
+   "name": "Death Notification Entry",
+   "purpose": "Non-monetary entry from a federal government agency telling an RDFI that a Receiver has died",
+   "receiver": "Financial institution",
+   "direction": "Non-monetary",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  {
+   "code": "ENR",
+   "name": "Automated Enrollment Entry",
+   "purpose": "Non-monetary entry from a DFI enrolling an account holder with a participating federal agency for government payments",
+   "receiver": "Federal agency",
+   "direction": "Non-monetary",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  {
+   "code": "IAT",
+   "name": "International ACH Transaction",
+   "purpose": "Entry involving a financial agency's office outside U.S. territorial jurisdiction. Not eligible for Same Day ACH",
+   "receiver": "Any",
+   "direction": "Credit or debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Required (see Nacha IAT guide)",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "MTE",
+   "name": "Machine Transfer Entry",
+   "purpose": "Consumer deposits or withdrawals made at an ATM",
+   "receiver": "Consumer",
+   "direction": "Credit or debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  {
+   "code": "POP",
+   "name": "Point of Purchase",
+   "purpose": "Single debit based on a check provided at a point of purchase or manned bill-payment location",
+   "receiver": "Consumer",
+   "direction": "Debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "POS",
+   "name": "Point of Sale",
+   "purpose": "Debit initiated at an electronic terminal using a merchant-issued card or access device",
+   "receiver": "Consumer",
+   "direction": "Debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "PPD",
+   "name": "Prearranged Payment and Deposit",
+   "purpose": "Single or recurring consumer credit or debit; authorization obtained in writing. Allows one addenda record (PPD+)",
+   "receiver": "Consumer",
+   "direction": "Credit or debit",
+   "coverage": "Detailed",
+   "entry_layout": "ED_PPD_CCD",
+   "addenda": "0 or 1 (type 05)",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "RCK",
+   "name": "Re-presented Check Entry",
+   "purpose": "Single debit re-presenting a check returned for insufficient or uncollected funds",
+   "receiver": "Consumer",
+   "direction": "Debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "SHR",
+   "name": "Shared Network Transaction",
+   "purpose": "Like POS, but processed through a shared network under an extra agreement between the banks",
+   "receiver": "Consumer",
+   "direction": "Debit (and related credits)",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  {
+   "code": "TEL",
+   "name": "Telephone-Initiated Entry",
+   "purpose": "Single or recurring consumer debit authorized orally by telephone; no addenda allowed",
+   "receiver": "Consumer",
+   "direction": "Debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "None",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
   },
   {
    "code": "TRC",
-   "name": "Truncated Entry",
-   "purpose": "Truncated check entries",
-   "receiver": "Bank",
+   "name": "Check Truncation Entry",
+   "purpose": "Debit under a check truncation program for a single check",
+   "receiver": "Consumer or business",
    "direction": "Debit",
-   "entry_layout": "Not modeled",
-   "addenda": "None",
-   "authority": "RULES",
    "coverage": "Overview",
-   "notes": "Uncommon."
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
   },
   {
    "code": "TRX",
    "name": "Check Truncation Entries Exchange",
-   "purpose": "Truncated check entries with addenda",
-   "receiver": "Bank",
+   "purpose": "Debit under a check truncation program covering multiple checks drawn on the same bank",
+   "receiver": "Consumer or business",
    "direction": "Debit",
-   "entry_layout": "Not modeled",
-   "addenda": "Many",
-   "authority": "RULES",
    "coverage": "Overview",
-   "notes": "Uncommon."
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  {
+   "code": "WEB",
+   "name": "Internet-Initiated / Mobile Entry",
+   "purpose": "Debits authorized over the internet or a wireless network (not oral telephone authorization); credits are person-to-person transfers",
+   "receiver": "Consumer",
+   "direction": "Debit; credit only person-to-person",
+   "coverage": "Detailed",
+   "entry_layout": "ED_WEB",
+   "addenda": "0 or 1 (type 05)",
+   "authority": "PUB",
+   "group": "Commonly used (Developer Guide)"
+  },
+  {
+   "code": "XCK",
+   "name": "Destroyed Check Entry",
+   "purpose": "Debit for an eligible check that was destroyed before collection",
+   "receiver": "Consumer or business",
+   "direction": "Debit",
+   "coverage": "Overview",
+   "entry_layout": "Not covered",
+   "addenda": "Not covered",
+   "authority": "PUB",
+   "group": "Specialized and non-monetary",
+   "source_ids": [
+    "S16"
+   ]
   }
  ]
 }

@@ -38,7 +38,7 @@ def build(record_id, values):
 
 
 def entry_layout(sec):
-    return {"WEB": "ED_WEB_TEL", "TEL": "ED_WEB_TEL", "CIE": "ED_CIE_MTE", "MTE": "ED_CIE_MTE"}.get(sec, "ED_PPD_CCD")
+    return {"WEB": "ED_WEB", "CIE": "ED_CIE"}.get(sec, "ED_PPD_CCD")
 
 
 def make_file(batches, odfi="12345678", dest=" 123456780", origin="1123456789", date="261125", time="0900",
@@ -60,9 +60,9 @@ def make_file(batches, odfi="12345678", dest=" 123456780", origin="1123456789", 
             ad = 1 if e.get("addenda") else 0
             lay = entry_layout(b["sec"])
             cd = check_digit(e["rdfi"])
-            if lay == "ED_CIE_MTE":
+            if lay == "ED_CIE":
                 vals = ["6", e["tc"], e["rdfi"], cd, e["acct"], e["amt"], e["name"], e["id"], "", ad, trace]
-            elif lay == "ED_WEB_TEL":
+            elif lay == "ED_WEB":
                 vals = ["6", e["tc"], e["rdfi"], cd, e["acct"], e["amt"], e["id"], e["name"], e.get("pt", "S"), ad, trace]
             else:
                 vals = ["6", e["tc"], e["rdfi"], cd, e["acct"], e["amt"], e["id"], e["name"], "", ad, trace]
