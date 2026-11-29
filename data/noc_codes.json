@@ -1,28 +1,69 @@
 {
- "schema": "ach-file-intelligence/noc-codes@1",
- "knowledge_version": "1.0.0",
- "generated": "2026-11-26",
- "authority": "RULES",
+ "schema": "ach-file-intelligence/noc-codes@2",
+ "knowledge_version": "1.3.0",
+ "generated": "2026-11-29",
+ "source": "Nacha ISO 20022 Guide to Mapping U.S. ACH Returns (camt.053), Aug 2023 (S06)",
+ "note": "Titles from Nacha's public ISO 20022 returns mapping guide (Aug 2023).",
  "codes": [
   {
    "code": "C01",
-   "meaning": "Incorrect account number"
+   "title": "Incorrect DFI Account Number",
+   "authority": "PUB",
+   "source": "S06"
   },
   {
    "code": "C02",
-   "meaning": "Incorrect routing number"
+   "title": "Incorrect Routing Number",
+   "authority": "PUB",
+   "source": "S06"
   },
   {
    "code": "C03",
-   "meaning": "Incorrect routing and account number"
+   "title": "Incorrect Routing Number and Incorrect DFI Account Number",
+   "authority": "PUB",
+   "source": "S06"
   },
   {
    "code": "C05",
-   "meaning": "Incorrect transaction code"
+   "title": "Incorrect Transaction Code",
+   "authority": "PUB",
+   "source": "S06"
   },
   {
-   "code": "C61–C69",
-   "meaning": "Refused NOC codes (ODFI)"
+   "code": "C06",
+   "title": "Incorrect DFI Account Number and Incorrect Transaction Code",
+   "authority": "PUB",
+   "source": "S06"
+  },
+  {
+   "code": "C07",
+   "title": "Incorrect Routing Number, Incorrect DFI Account Number, and Incorrect Transaction Code",
+   "authority": "PUB",
+   "source": "S06"
+  },
+  {
+   "code": "C08",
+   "title": "Incorrect Receiving DFI Identification (IAT only)",
+   "authority": "PUB",
+   "source": "S06"
+  },
+  {
+   "code": "C09",
+   "title": "Incorrect Individual Identification Number / Incorrect Receiver Identification Number",
+   "authority": "PUB",
+   "source": "S06"
+  },
+  {
+   "code": "C13",
+   "title": "Addenda Format Error",
+   "authority": "PUB",
+   "source": "S06"
+  },
+  {
+   "code": "C14",
+   "title": "Incorrect SEC Code for Outbound International Payment",
+   "authority": "PUB",
+   "source": "S06"
   }
  ]
 }

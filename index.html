@@ -3,146 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nacha File Reference</title>
+<title>ACH File Intelligence</title>
+<meta name="description" content="A field-level reference to the Nacha ACH file format: record layouts, SEC codes, batching, controls, return codes, a record decoder and an entry builder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a fast operations reference — find the field, read the answer, get back to work
-   IDEA: the 94-column record; every page element can hand a record to the decoder
-   PICTURE: the record toolbox at the top — paste any line or file and it decodes and validates
-   COLOUR and TYPE: ice ground, deep ink, hot pink accent, record-type colours; Space Grotesk + Inter + JetBrains Mono
-   LAYOUT: ink header with search, toolbox, then sticky module index beside the rendered reference */
-:root{color-scheme:light dark;--bg:light-dark(#eef7fa,#06222e);--ink:light-dark(#06222e,#e6f4f9);--mute:light-dark(#3d5965,#93b4c1);--panel:light-dark(#fff,#0b2d3b);--line:light-dark(#c4dde6,#1d4757);--acc:light-dark(#c8135a,#ff5c9a);--t0:light-dark(#f3f9fb,#103545);--t1:light-dark(#d9ecf2,#184253);--ok:light-dark(#0b7a45,#5fe0a0);--bad:light-dark(#c8135a,#ff6fa8);
---c1:light-dark(#2457c5,#86a8ff);--c5:light-dark(#0a8486,#45d6c8);--c6:light-dark(#c8135a,#ff6fa8);--c7:light-dark(#7036c9,#bb94ff);--c9:light-dark(#7d8f97,#6c8792)}
+/* VOICE: a serious payments-engineering reference — calm, exact, quietly premium
+   IDEA: the 94-column record; every page can show where a field sits on that line
+   PICTURE: the file → batch → entry → addenda stack on the overview; a 94-position bar on every layout
+   COLOUR and TYPE: deep navy rail, teal accent, clean light reading surface; Manrope / Inter / JetBrains Mono
+   LAYOUT: fixed navy sidebar with grouped navigation, light content column, wide tables, drawer on mobile */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f7fa,#0a1220);--surface:light-dark(#ffffff,#0f1a2c);--sunk:light-dark(#eef2f6,#0c1626);--ink:light-dark(#0e1726,#e5ecf4);--mute:light-dark(#566275,#93a3b8);--line:light-dark(#dfe5ec,#1e2b40);
+--nav:#0b1b2e;--navink:#c6d3e2;--navmute:#7f93ab;--navline:#16283f;
+--acc:light-dark(#0d8f83,#2dd4bf);--accbg:light-dark(#e6f6f4,#0f2b2b);--accink:light-dark(#0a6b62,#5eead4);
+--warn:light-dark(#9a5b00,#f2b45c);--warnbg:light-dark(#fff6e6,#2a2010);--bad:light-dark(#c0263d,#ff7a8c);--badbg:light-dark(#fdecef,#2c1219);--ok:light-dark(#127a4a,#58d68d);
+--r1:light-dark(#3b5bdb,#8aa4ff);--r5:light-dark(#0d8f83,#2dd4bf);--r6:light-dark(#c2255c,#ff8fb3);--r7:light-dark(#7048e8,#b197fc);--r9:light-dark(#868e96,#6b7a8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4,.btn,.tabs button{font-family:"Space Grotesk",Inter,sans-serif}
-code,pre,.rec,input.mono,textarea{font-family:"JetBrains Mono",ui-monospace,monospace}
-a{color:var(--acc)}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:20px}
-header.top{background:#06222e;color:#e6f4f9;padding:clamp(22px,3vw,40px) max(4vw,16px) 20px}
-header.top h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-header.top p{margin:0 0 16px;color:#a9c8d4;max-width:68ch}
-.searchrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#q{flex:1 1 320px;font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid #1d4757;background:#0b2d3b;color:#e6f4f9;min-height:46px}
-#q::placeholder{color:#7fa3b1}
-#q:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,.tabs button:focus-visible,nav a:focus-visible{outline:3px solid #ff5c9a;outline-offset:2px}
-.meta{font-size:13px;color:#93b4c1}
-#results{max-width:1240px;margin:0 auto}
-.res{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:12px max(4vw,16px) 0;padding:6px 0;max-height:360px;overflow:auto}
-.res button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;color:var(--ink);padding:8px 14px;cursor:pointer;border-bottom:1px solid var(--line)}
-.res button:last-child{border-bottom:0}.res button:hover{background:var(--t0)}
-.res small{display:block;color:var(--mute);font-size:12px}
-mark{background:color-mix(in srgb,var(--acc) 25%,transparent);color:inherit;border-radius:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-/* toolbox */
-.tool{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:22px 0;padding:16px}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button{font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--t0);color:var(--ink);cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-textarea{width:100%;min-height:110px;font-size:13px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:pre;overflow-x:auto}
-.btn{font-size:14px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.recs{overflow-x:auto;padding-bottom:6px;margin-top:10px}
-.rec{font-size:13px;line-height:1.8;white-space:pre;width:max-content}
-.ruler{color:var(--mute);padding-left:3.4em;user-select:none}
-.ln{display:flex;border-left:4px solid var(--rc,transparent)}
-.ln b{width:3em;flex:none;text-align:right;padding-right:.6em;color:var(--rc);font-weight:600}
-.r1{--rc:var(--c1)}.r5{--rc:var(--c5)}.r6{--rc:var(--c6)}.r7{--rc:var(--c7)}.r9{--rc:var(--c9)}.rx{--rc:var(--bad)}
-.f{cursor:pointer;border-radius:2px}
-.f0{background:color-mix(in srgb,var(--rc) 12%,transparent)}.f1{background:color-mix(in srgb,var(--rc) 28%,transparent)}
-.f:hover{outline:1px solid var(--acc)}.f.sel{background:var(--acc);color:#fff}
-.info{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px 20px}
-.info .k{font-size:13px;color:var(--mute)}.info .v{font-weight:700;font-size:17px}
-.val{font-family:"JetBrains Mono",monospace;white-space:pre;background:var(--t1);padding:2px 6px;border-radius:4px;display:inline-block;max-width:100%;overflow-x:auto}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.brand b,.card h3,.stat b{font-family:Manrope,Inter,sans-serif;letter-spacing:-.01em}
+code,pre,.mono,textarea,.rec{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:var(--acc);text-underline-offset:2px}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* shell */
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+aside{background:var(--nav);color:var(--navink);position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px 30px;border-right:1px solid var(--navline)}
+.brand{display:flex;gap:11px;align-items:center;padding:4px 10px 18px;text-decoration:none;color:#fff}
+.brand svg{flex:none}
+.brand b{display:block;font-size:16.5px;line-height:1.15}
+.brand small{display:block;color:var(--navmute);font-size:11.5px;margin-top:2px}
+aside nav h6{margin:18px 10px 6px;font:600 11.5px Inter,sans-serif;color:var(--navmute);text-transform:none}
+aside nav a{display:flex;gap:10px;align-items:baseline;color:var(--navink);text-decoration:none;padding:7px 10px;border-radius:7px;font-size:14px;line-height:1.35}
+aside nav a .n{font:500 11px "JetBrains Mono",monospace;color:var(--navmute);width:16px;flex:none}
+aside nav a:hover{background:#13263d;color:#fff}
+aside nav a.on{background:#123236;color:#fff;box-shadow:inset 2px 0 0 #2dd4bf}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;padding:12px clamp(16px,3vw,40px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.menu{display:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;width:44px;height:44px;cursor:pointer}
+.search{position:relative;flex:1;max-width:560px}
+.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 14px 0 38px;font:15px Inter,sans-serif}
+.search svg{position:absolute;left:12px;top:12px;color:var(--mute)}
+.search kbd{position:absolute;right:10px;top:10px;font:11px Inter,sans-serif;border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--mute)}
+.results{position:absolute;left:0;right:0;top:48px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(10,20,40,.16);max-height:62vh;overflow:auto;display:none}
+.results.show{display:block}
+.results a{display:block;padding:9px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-size:14px}
+.results a:hover,.results a.hl{background:var(--accbg)}
+.results small{display:block;color:var(--mute);font-size:12px}
+.results mark{background:color-mix(in srgb,var(--acc) 25%,transparent);color:inherit;border-radius:2px}
+.vers{font-size:12.5px;color:var(--mute);white-space:nowrap}
+main{padding:clamp(22px,3.4vw,48px) clamp(16px,3vw,40px) 80px;max-width:1180px;width:100%}
+.prose{max-width:820px}
+/* type */
+h1{font-size:clamp(30px,3.6vw,42px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(21px,2.2vw,26px);line-height:1.2;margin:42px 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:28px 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:17.5px;color:var(--mute);max-width:66ch;margin-bottom:22px}
+.eyebrow{font:600 12.5px Inter,sans-serif;color:var(--accink);margin:0 0 8px}
+.prose h1+p{font-size:17px;color:var(--mute)}
+ul,ol{padding-left:22px;margin:0 0 14px}li{margin:4px 0}
+/* tables */
+.tw{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:600 12.5px Inter,sans-serif;color:var(--mute);background:var(--sunk);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code{font-size:12.5px}
+td.pos,td.num{font-family:"JetBrains Mono",monospace;font-size:13px;white-space:nowrap}
+td.num{text-align:right}
+code{background:var(--sunk);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.88em}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;border:0;padding:0}
+blockquote{margin:18px 0;padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;background:var(--surface)}
+blockquote p:last-child{margin:0}
+blockquote strong:first-child{color:var(--accink)}
+.tag{display:inline-block;font:600 10.5px Inter,sans-serif;letter-spacing:.02em;padding:2px 7px;border-radius:999px;vertical-align:2px;margin:0 2px;border:1px solid}
+.t-PUB{color:var(--accink);border-color:color-mix(in srgb,var(--acc) 40%,transparent);background:var(--accbg)}
+.t-RULES{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:var(--warnbg)}
+.t-FED{color:var(--r1);border-color:color-mix(in srgb,var(--r1) 40%,transparent)}
+.t-GOV{color:var(--r1);border-color:color-mix(in srgb,var(--r1) 40%,transparent)}
+.t-REC,.t-ILL{color:var(--mute);border-color:var(--line)}
+.t-UNV{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:var(--badbg)}
+/* record rendering */
+.sample{margin:16px 0 22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.sample header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--sunk);font-size:13px;color:var(--mute)}
+.sample header b{color:var(--ink);font-weight:600}
+.sample .recs{padding:10px 14px;overflow-x:auto}
+.rec{font-size:12.5px;line-height:1.85;white-space:pre;width:max-content}
+.ln{display:flex;align-items:center}
+.ln i{font-style:normal;width:2.6em;flex:none;color:var(--mute);font-size:11px;text-align:right;padding-right:10px}
+.t1{--rc:var(--r1)}.t5{--rc:var(--r5)}.t6{--rc:var(--r6)}.t7{--rc:var(--r7)}.t9{--rc:var(--r9)}
+.seg{border-radius:2px}.seg:nth-child(odd){background:color-mix(in srgb,var(--rc) 10%,transparent)}.seg:nth-child(even){background:color-mix(in srgb,var(--rc) 22%,transparent)}
+.lnbar{width:4px;align-self:stretch;margin-right:8px;border-radius:2px;background:var(--rc)}
+.seg.click{cursor:pointer}.seg.click:hover{outline:1px solid var(--acc)}.seg.sel{background:var(--acc)!important;color:#fff}
+.note{font-size:13px;color:var(--mute);padding:0 14px 10px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font:600 13.5px Inter,sans-serif;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accink)}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px}
+.btn.big{height:44px;padding:0 18px;font-size:14.5px}
+/* position bar */
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:6px 0 4px;background:var(--surface)}
+.bar span{display:flex;align-items:center;justify-content:center;font:500 10.5px "JetBrains Mono",monospace;color:var(--ink);border-right:1px solid var(--surface);cursor:pointer;overflow:hidden;white-space:nowrap}
+.bar span:nth-child(odd){background:color-mix(in srgb,var(--rc) 16%,transparent)}.bar span:nth-child(even){background:color-mix(in srgb,var(--rc) 30%,transparent)}
+.bar span:hover,.bar span.on{background:var(--acc);color:#fff}
+.ruler{display:flex;justify-content:space-between;font:11px "JetBrains Mono",monospace;color:var(--mute);margin-bottom:12px}
+.fields tr.on td{background:var(--accbg)}
+.fields td:first-child{white-space:nowrap}
+.req{font-size:12px;color:var(--mute)}
+.fx{margin:16px 0 26px}
+.fxh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fxh b{font-family:Manrope,sans-serif;font-size:15px}
+.fxh a{font-size:13px}
+/* overview */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin:6px 0 34px}
+.hero h1{font-size:clamp(34px,4.6vw,54px);letter-spacing:-.02em}
+.hero .tagline{font:600 15px Manrope,sans-serif;color:var(--accink);margin:0 0 14px}
+.fig{position:relative;min-height:330px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0 30px}
+.card{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--acc);transform:translateY(-1px)}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .k{font:500 11.5px "JetBrains Mono",monospace;color:var(--accink);margin-bottom:8px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 26px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.disc{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface)}
+/* controls */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.chips button{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 6px}
+.filter input,.filter select,.form input,.form select{height:40px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:0 12px;font:15px Inter,sans-serif}
+.filter input{flex:1;min-width:200px;max-width:380px}
+.count{font-size:13px;color:var(--mute)}
+tr.flash td{animation:fl 2s}@keyframes fl{from{background:color-mix(in srgb,var(--acc) 28%,transparent)}to{background:transparent}}
+/* pager */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px}
+.pager a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.pager a:hover{border-color:var(--acc)}
+.pager small{display:block;color:var(--mute);font-size:12px}
+.pager .nx{text-align:right;grid-column:2}
+/* tools */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:12px;font-size:12.5px;line-height:1.6;white-space:pre;overflow:auto;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 22px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.info .k{font-size:12.5px;color:var(--mute)}.info .v{font:700 17px Manrope,sans-serif}
+.val{display:inline-block;font:13px "JetBrains Mono",monospace;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:pre;max-width:100%;overflow-x:auto}
 .checks{list-style:none;padding:0;margin:12px 0 0;font-size:14px}
-.checks li{padding:3px 0}.checks .ok{color:var(--ok)}.checks .no{color:var(--bad)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-.form input,.form select{font:16px "JetBrains Mono",monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-/* layout */
-.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:60px}
-nav.toc{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;font-size:14px;padding:4px 0}
-nav.toc a{display:block;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:6px;line-height:1.3}
-nav.toc a.sub{padding-left:22px;color:var(--mute);font-size:13px}
-nav.toc a:hover,nav.toc a.on{background:var(--t1)}
-@media(max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none;display:flex;overflow-x:auto;gap:4px}nav.toc a{white-space:nowrap;flex:none;background:var(--panel);border:1px solid var(--line)}nav.toc a.sub{display:none}}
-/* rendered markdown */
-#doc h1{display:none}
-#doc h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:44px 0 10px;padding-top:18px;border-top:2px solid var(--ink)}
-#doc h2:first-of-type{margin-top:8px}
-#doc h3{font-size:19px;margin:28px 0 8px}
-#doc p,#doc li{max-width:75ch}
-#doc table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--panel);margin:12px 0;box-shadow:0 0 0 1px var(--line);border-radius:8px;overflow:hidden}
-#doc th,#doc td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-#doc th{font-size:13px;color:var(--mute);background:var(--t0);border-bottom:2px solid var(--ink)}
-#doc tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--t0) 60%,transparent)}
-#doc code{font-size:.9em;background:var(--t1);padding:1px 5px;border-radius:4px}
-#doc pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;line-height:1.6;position:relative}
-#doc pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}
-#doc blockquote{border-left:4px solid var(--acc);margin:16px 0;padding:6px 0 6px 14px;background:var(--panel)}
-#doc p:has(> strong:first-child){margin-top:22px}
-.tablewrap{overflow-x:auto}
-.decbtn{font:12px Inter,sans-serif;position:absolute;top:6px;right:6px;padding:4px 10px;border-radius:6px;border:1px solid var(--acc);background:var(--panel);color:var(--acc);cursor:pointer;min-height:30px}
-.flash{animation:fl 1.6s}@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 30%,transparent)}100%{background:transparent}}
-@media(prefers-reduced-motion:reduce){.flash{animation:none}}
-.err{background:var(--panel);border:2px solid var(--acc);border-radius:10px;padding:16px;margin:20px 0}
-@media(max-width:600px){#doc table{font-size:13px}.info{grid-template-columns:1fr}.rec{font-size:11.5px}}
+.checks li{padding:5px 0;border-bottom:1px dashed var(--line)}.checks li:last-child{border:0}
+.checks .ok{color:var(--ok)}.checks .no{color:var(--bad)}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.form label{display:grid;gap:5px;font-size:12.5px;color:var(--mute)}
+.form input{font-family:"JetBrains Mono",monospace}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details.sc{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details.sc summary{cursor:pointer;padding:14px 18px;font-weight:600;display:flex;gap:12px;align-items:baseline;list-style:none}
+details.sc summary::-webkit-details-marker{display:none}
+details.sc summary .badge{font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:999px;margin-left:auto;white-space:nowrap}
+.b-ok{background:var(--accbg);color:var(--accink)}.b-no{background:var(--badbg);color:var(--bad)}
+details.sc .body{padding:0 18px 16px}
+.dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;font-size:14.5px;margin:4px 0 12px}
+.dl dt{color:var(--mute)}.dl dd{margin:0}
+.loading{color:var(--mute);padding:40px 0}
+.err{border:1px solid var(--bad);background:var(--badbg);border-radius:12px;padding:16px}
+footer.site{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;font-size:12.5px;color:var(--mute);max-width:820px}
+@media(max-width:980px){.app{grid-template-columns:1fr}aside{position:fixed;inset:0 auto 0 0;width:290px;z-index:40;transform:translateX(-100%);transition:transform .2s}body.nav-open aside{transform:none;box-shadow:0 0 0 100vmax rgba(5,12,24,.5)}.menu{display:inline-grid;place-items:center}.hero{grid-template-columns:1fr}.fig{min-height:280px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.vers{display:none}}
+@media(max-width:600px){body{font-size:15px}.info{grid-template-columns:1fr}.dl{grid-template-columns:1fr}.rec{font-size:11px}th,td{padding:8px 9px}table{font-size:13px}.pager{grid-template-columns:1fr}.pager .nx{grid-column:1}.search kbd{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>Nacha File Reference</h1>
-  <p>Every record, field and position in an ACH file, plus a decoder and entry builder. Search a field name, a position like "55-76", or a code like "R03".</p>
-  <div class="searchrow">
-    <input id="q" type="search" placeholder="Search: CIE 55-76, trace number, R03, padding…" aria-label="Search the reference" autocomplete="off">
-    <span class="meta" id="updated"></span>
-  </div>
-  <p class="meta" style="margin:12px 0 0;max-width:90ch">Directional reference based on public Nacha information, including the Nacha ACH Guide for Developers. Not the Nacha Operating Rules or legal advice; validate with Nacha experts (e.g., AAPs) before use. The author accepts no responsibility for its use. All examples are fictional.</p>
-</header>
-<div id="results"></div>
-
-<div class="wrap">
-<section class="tool" aria-label="Record tools">
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-t="dec" id="tab-dec">Decode a record or file</button>
-    <button role="tab" aria-selected="false" data-t="bld" id="tab-bld">Build an entry</button>
-  </div>
-  <div id="p-dec">
-    <textarea id="din" spellcheck="false" aria-label="Paste Nacha records"></textarea>
-    <div class="row"><button class="btn" id="dgo">Decode</button><button class="btn ghost" id="dclr">Clear</button><span class="meta" style="color:var(--mute);align-self:center">Paste one line or a whole file. Click any field to explain it.</span></div>
-    <div class="recs"><div class="rec" id="dout"></div></div>
-    <div class="info" id="dinfo"></div>
-    <ul class="checks" id="dchk"></ul>
-    <div class="legend"><span><i style="background:var(--c1)"></i>File header / control</span><span><i style="background:var(--c5)"></i>Batch header / control</span><span><i style="background:var(--c6)"></i>Entry</span><span><i style="background:var(--c7)"></i>Addenda</span><span><i style="background:var(--c9)"></i>Padding</span></div>
-  </div>
-  <div id="p-bld" hidden>
-    <div class="form">
-      <label>SEC code<select id="b-sec"><option>PPD</option><option>CCD</option><option>WEB</option><option>CIE</option></select></label>
-      <label>Transaction code<select id="b-tc"><option value="22">22 checking credit</option><option value="23">23 checking credit prenote</option><option value="27">27 checking debit</option><option value="28">28 checking debit prenote</option><option value="32">32 savings credit</option><option value="33">33 savings credit prenote</option><option value="37">37 savings debit</option><option value="38">38 savings debit prenote</option></select></label>
-      <label>RDFI routing (9 digits)<input id="b-rt" inputmode="numeric" maxlength="9" value="091000019"></label>
-      <label>Account number<input id="b-ac" maxlength="17" value="4433221100"></label>
-      <label>Amount ($)<input id="b-am" inputmode="decimal" value="2450.50"></label>
-      <label>ID number<input id="b-id" maxlength="22" value="EMP0042"></label>
-      <label>Receiver name<input id="b-nm" maxlength="22" value="MARIA GARCIA"></label>
-      <label>Payment type (WEB)<select id="b-pt"><option value="S">S single</option><option value="R">R recurring</option></select></label>
-      <label>Addenda follows?<select id="b-ad"><option value="0">0 no</option><option value="1">1 yes</option></select></label>
-      <label>ODFI trace (15 digits)<input id="b-tr" inputmode="numeric" maxlength="15" value="123456780000001"></label>
+<noscript><p style="padding:16px;font:16px sans-serif">This site needs JavaScript. The full reference is also available as a plain page: <a href="reference.html">reference.html</a> (or <a href="reference.md">reference.md</a>).</p></noscript>
+<div class="app">
+<aside id="side" aria-label="Site navigation">
+  <a class="brand" href="#overview">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="9" fill="#123236" stroke="#2dd4bf" stroke-opacity=".5"/><rect x="8" y="9" width="18" height="3" rx="1.5" fill="#8aa4ff"/><rect x="11" y="14" width="15" height="3" rx="1.5" fill="#2dd4bf"/><rect x="14" y="19" width="12" height="3" rx="1.5" fill="#ff8fb3"/><rect x="8" y="24" width="18" height="3" rx="1.5" fill="#8aa4ff" opacity=".6"/></svg>
+    <span><b>ACH File Intelligence</b><small>Nacha file engineering reference</small></span>
+  </a>
+  <nav id="nav"></nav>
+</aside>
+<div>
+  <div class="top">
+    <button class="menu" id="menu" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 14l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search fields, positions, codes… e.g. 55-76, R03, trace" aria-label="Search" autocomplete="off">
+      <kbd>/</kbd>
+      <div class="results" id="results" role="listbox"></div>
     </div>
-    <div class="recs"><div class="rec" id="bout"></div></div>
-    <div class="info" id="binfo"></div>
-    <ul class="checks" id="bchk"></ul>
-    <div class="row"><button class="btn ghost" id="bcopy">Copy record</button><button class="btn ghost" id="bdec">Send to decoder</button></div>
+    <span class="vers" id="vers"></span>
   </div>
-</section>
-
-<div class="layout">
-  <nav class="toc" id="toc" aria-label="Contents"></nav>
-  <main id="doc"><p>Loading the reference…</p></main>
+  <main id="main"><p class="loading">Loading…</p></main>
 </div>
 </div>
 
@@ -151,170 +209,294 @@ nav.toc a:hover,nav.toc a.on{background:var(--t1)}
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SRC='nacha-reference.md';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='1.3.0';
+const CHAPTERS=[['01-how-ach-works','How an ACH payment moves'],['02-file-structure','Anatomy of a Nacha file'],['03-file-header','File Header'],['04-batch-header','Batch Header'],['05-entry-detail','Entry Detail'],['06-core-sec-codes','PPD, CCD, WEB and CIE'],['07-addenda-returns','Addenda, returns and NOCs'],['08-controls','Controls and padding'],['09-other-sec-codes','Other SEC codes']];
+const PAGES=[['overview','Overview'],['fields','Field reference'],['sec','SEC code explorer'],['batching','Batching intelligence'],['returns','Return and NOC codes'],['codes','Codes and values'],['decoder','Record decoder'],['builder','Entry builder'],['about','About and sources']];
+const D={};const MD={};
+const slug=id=>id.toLowerCase().replace(/_/g,'-');
+const unslug=s=>(D.L||[]).find(r=>slug(r.id)===s)?.id;
 
-/* ---------- record layouts: [start,len,name,kind N/A/B,note] ---------- */
-const L={
-FH:{t:'File Header',f:[[1,1,'Record Type Code','N','Always 1.'],[2,2,'Priority Code','N','Always 01.'],[4,10,'Immediate Destination','A','Blank + 9-digit routing number of the file\'s receiver (your ODFI, or the Fed/ACH Operator).'],[14,10,'Immediate Origin','A','Blank + sender\'s routing number; many ODFIs ask companies for their 10-character Company ID.'],[24,6,'File Creation Date','N','YYMMDD.'],[30,4,'File Creation Time','N','HHMM, optional.'],[34,1,'File ID Modifier','A','A–Z, 0–9: separates same-day files from the same origin to the same destination.'],[35,3,'Record Size','N','Always 094.'],[38,2,'Blocking Factor','N','Always 10.'],[40,1,'Format Code','N','Always 1.'],[41,23,'Immediate Destination Name','A','Receiver\'s name, optional.'],[64,23,'Immediate Origin Name','A','Sender\'s name, optional.'],[87,8,'Reference Code','A','Sender\'s own use, optional.']]},
-BH:{t:'Company/Batch Header',f:[[1,1,'Record Type Code','N','Always 5.'],[2,3,'Service Class Code','N','200 mixed, 220 credits only, 225 debits only.'],[5,16,'Company Name','A','Originator\'s name as the Receiver knows it; shows on statements.'],[21,20,'Company Discretionary Data','A','Originator/ODFI codes for special handling of the batch.'],[41,10,'Company Identification','A','Originator ID assigned by the ODFI, often 1 + tax ID.'],[51,3,'Standard Entry Class Code','A','PPD, CCD, WEB, CIE… one per batch.'],[54,10,'Company Entry Description','A','Purpose shown to the Receiver; PAYROLL, PURCHASE, REVERSAL… where required.'],[64,6,'Company Descriptive Date','A','Statement date in any format; not used in processing.'],[70,6,'Effective Entry Date','N','YYMMDD intended settlement banking day.'],[76,3,'Settlement Date (Julian)','N','Blank; inserted by the ACH Operator.'],[79,1,'Originator Status Code','A','1 = ODFI is a depository institution bound by the Nacha Rules.'],[80,8,'Originating DFI Identification','N','First 8 digits of the ODFI routing number; first 8 of every trace number.'],[88,7,'Batch Number','N','Ascending within the file; repeated in the Batch Control.']]},
-ED:{t:'Entry Detail (PPD/CCD)',f:[[1,1,'Record Type Code','N','Always 6.'],[2,2,'Transaction Code','N','Account type + direction: 22 checking credit, 27 checking debit, 32/37 savings…'],[4,8,'Receiving DFI Identification','N','First 8 digits of the RDFI routing number; summed into the entry hash.'],[12,1,'Check Digit','N','9th digit of the RDFI routing number.'],[13,17,'DFI Account Number','A','Receiver\'s account number, left-justified, space-filled.'],[30,10,'Amount','N','Cents, no decimal point.'],[40,15,'Individual ID Number / Identification Number','A','Originator\'s reference for the Receiver.'],[55,22,'Individual Name / Receiving Company Name','A','Receiver\'s name.'],[77,2,'Discretionary Data','A','ODFI/Originator codes.'],[79,1,'Addenda Record Indicator','N','0 none, 1 an addenda follows.'],[80,15,'Trace Number','N','ODFI 8-digit ID + 7-digit sequence; unique, ascending.']]},
-AD:{t:'Addenda (05)',f:[[1,1,'Record Type Code','N','Always 7.'],[2,2,'Addenda Type Code','N','05 payment information.'],[4,80,'Payment Related Information','A','Free text or a standard format (X12, TXP, 835 TRN).'],[84,4,'Addenda Sequence Number','N','0001 for the single addenda on PPD/CCD/WEB/CIE.'],[88,7,'Entry Detail Sequence Number','N','Last 7 digits of the related entry\'s trace number.']]},
-RET:{t:'Return Addenda (99)',f:[[1,1,'Record Type Code','N','Always 7.'],[2,2,'Addenda Type Code','N','99 return.'],[4,3,'Return Reason Code','A','R01, R02, R03…'],[7,15,'Original Entry Trace Number','N','Trace of the entry being returned.'],[22,6,'Date of Death','N','YYMMDD, only R14/R15.'],[28,8,'Original Receiving DFI Identification','N','RDFI of the original entry.'],[36,44,'Addenda Information','A','RDFI free text.'],[80,15,'Trace Number','N','Same as the return entry\'s trace.']]},
-NOC:{t:'NOC Addenda (98)',f:[[1,1,'Record Type Code','N','Always 7.'],[2,2,'Addenda Type Code','N','98 Notification of Change.'],[4,3,'Change Code','A','C01 account, C02 routing, C03 both, C05 transaction code…'],[7,15,'Original Entry Trace Number','N','Trace of the original entry.'],[22,6,'Reserved','B','Blanks.'],[28,8,'Original Receiving DFI Identification','N','RDFI of the original entry.'],[36,29,'Corrected Data','A','The corrected value.'],[65,15,'Reserved','B','Blanks.'],[80,15,'Trace Number','N','RDFI\'s trace for the NOC.']]},
-BC:{t:'Batch Control',f:[[1,1,'Record Type Code','N','Always 8.'],[2,3,'Service Class Code','N','Same as the Batch Header.'],[5,6,'Entry/Addenda Count','N','Type 6 + type 7 records in the batch.'],[11,10,'Entry Hash','N','Sum of 8-digit RDFI IDs, rightmost 10 digits.'],[21,12,'Total Debit Entry Dollar Amount','N','Cents.'],[33,12,'Total Credit Entry Dollar Amount','N','Cents.'],[45,10,'Company Identification','A','Same as the Batch Header.'],[55,19,'Message Authentication Code','A','Optional, usually blank.'],[74,6,'Reserved','B','Blanks.'],[80,8,'Originating DFI Identification','N','Same as the Batch Header.'],[88,7,'Batch Number','N','Same as the Batch Header.']]},
-FC:{t:'File Control',f:[[1,1,'Record Type Code','N','Always 9.'],[2,6,'Batch Count','N','Number of batches.'],[8,6,'Block Count','N','All lines incl. padding ÷ 10.'],[14,8,'Entry/Addenda Count','N','All type 6 + 7 records.'],[22,10,'Entry Hash','N','Sum of batch hashes, rightmost 10 digits.'],[32,12,'Total Debit Entry Dollar Amount in File','N','Cents.'],[44,12,'Total Credit Entry Dollar Amount in File','N','Cents.'],[56,39,'Reserved','B','Blanks.']]},
-PAD:{t:'Padding',f:[[1,94,'Filler','N','All 9s after the File Control, to reach a multiple of 10 records.']]},
-UNK:{t:'Unknown record',f:[[1,94,'Unrecognized','A','Does not start with 1, 5, 6, 7, 8 or 9.']]}
-};
-const E=L.ED.f;
-L.WEB={t:'Entry Detail (WEB/TEL)',f:[...E.slice(0,6),[40,15,'Individual Identification Number','A','Optional on debits; on P2P credits, the sending consumer\'s name.'],[55,22,'Individual Name','A','Receiver\'s name.'],[77,2,'Payment Type Code','A','R recurring, S single.'],[79,1,'Addenda Record Indicator','N','WEB 0 or 1; TEL always 0.'],E[10]]};
-L.CIE={t:'Entry Detail (CIE/MTE)',f:[...E.slice(0,6),[40,15,'Individual Name','A','The consumer paying (only 15 characters).'],[55,22,'Individual Identification Number','A','Consumer\'s ID with the biller, e.g. account number on the bill.'],[77,2,'Discretionary Data','A','ODFI/Originator codes.'],[79,1,'Addenda Record Indicator','N','0 or 1.'],E[10]]};
-const RC={FH:1,FC:1,BH:5,BC:5,ED:6,WEB:6,CIE:6,AD:7,RET:7,NOC:7,PAD:9,UNK:'x'};
+/* ---------- navigation ---------- */
+function buildNav(){
+ const g=(t,items)=>`<h6>${t}</h6>`+items.join('');
+ const a=(h,t,n='')=>`<a href="#${h}" data-h="${h}">${n?`<span class="n">${n}</span>`:''}<span>${esc(t)}</span></a>`;
+ $('#nav').innerHTML=g('Start',[a('overview','Overview')])+g('Guide',CHAPTERS.map((c,i)=>a('guide-'+c[0],c[1],String(i+1))))+
+  g('Reference',[a('fields','Field reference'),a('sec','SEC code explorer'),a('batching','Batching intelligence'),a('returns','Return and NOC codes'),a('codes','Codes and values')])+
+  g('Tools',[a('decoder','Record decoder'),a('builder','Entry builder')])+g('About',[a('about','About and sources')])+'<a href="reference.html"><span>Full reference on one page</span></a>';
+}
+function markNav(h){$$('#nav a').forEach(x=>x.classList.toggle('on',h===x.dataset.h||h.startsWith(x.dataset.h+'-')&&x.dataset.h!=='guide'))}
+$('#menu').onclick=()=>document.body.classList.toggle('nav-open');
+document.addEventListener('click',e=>{if(document.body.classList.contains('nav-open')&&!e.target.closest('aside')&&!e.target.closest('#menu'))document.body.classList.remove('nav-open')});
 
-const cd=r=>{const w=[3,7,1,3,7,1,3,7];let s=0;for(let i=0;i<8;i++)s+=(+r[i])*w[i];return (10-s%10)%10};
+/* ---------- data ---------- */
+const J=p=>fetch(p,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
+const T=p=>fetch(p,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(p);return r.text()});
+async function load(){
+ const [lay,sec,ret,noc,tc,scc,ced,bat,val,scn,smp]=await Promise.all(['record_layouts','sec_codes','return_codes','noc_codes','transaction_codes','service_class_codes','company_entry_descriptions','batching_rules','validation_rules','scenarios','samples'].map(n=>J('data/'+n+'.json')));
+ Object.assign(D,{L:lay.records,LM:Object.fromEntries(lay.records.map(r=>[r.id,r])),sec,ret,noc,tc,scc,ced,bat,val,scn,smp});
+ const px=(id,title,fs)=>D.LM[id]={id,title,fields:fs.map(([st,len,name,desc],i)=>({id:id+'-'+String(i+1).padStart(2,'0'),start:st,end:st+len-1,length:len,positions:len===1?String(st):st+'–'+(st+len-1),name,description:desc,data_type:'Alphanumeric',requirement:'—',authority:'PUB'}))};
+ px('EDX','Entry Detail — SEC code not covered',[[1,1,'Record Type Code','Always 6.'],[2,93,'Entry content','The layout for this SEC code is specified in the licensed Nacha Operating Rules and is not covered here.']]);
+ px('ADX','Addenda — type not covered',[[1,1,'Record Type Code','Always 7.'],[2,2,'Addenda Type Code','This reference covers types 05, 98 and 99.'],[4,91,'Addenda content','The layout for this addenda type is specified in the licensed Nacha Operating Rules and is not covered here.']]);
+ const md=await Promise.all([...CHAPTERS.map(c=>T('content/'+c[0]+'.md')),T('content/about.md')]);
+ CHAPTERS.forEach((c,i)=>MD[c[0]]=md[i]);MD.about=md[md.length-1];
+}
+
+/* ---------- record helpers ---------- */
+const TYPE={FH:1,BH:5,ED_PPD_CCD:6,ED_WEB:6,ED_CIE:6,EDX:6,AD05:7,AD99:7,AD98:7,ADX:7,BC:5,FC:1,PAD:9};
+const COVERED=['PPD','CCD','WEB','CIE','COR'];
+const kindOf=(ln,sec)=>{const t=ln[0];if(t==='1')return'FH';if(t==='5')return'BH';if(t==='6')return sec==='WEB'?'ED_WEB':sec==='CIE'?'ED_CIE':(sec===''||COVERED.includes(sec))?'ED_PPD_CCD':'EDX';if(t==='7'){const a=ln.slice(1,3);return a==='05'?'AD05':a==='99'?'AD99':a==='98'?'AD98':'ADX'}if(t==='8')return'BC';if(t==='9')return /^9{94}$/.test(ln)?'PAD':'FC';return null};
+function kinds(lines,sec0=''){let sec=sec0;return lines.map(l=>{const p=l.padEnd(94);if(p[0]==='5')sec=p.slice(50,53);return kindOf(p,sec)})}
+function recHTML(lines,ks,click){return lines.map((raw,i)=>{const k=ks[i],ln=raw.padEnd(94);if(!k)return`<div class="ln t9"><i>${i+1}</i><span class="lnbar" style="--rc:var(--bad)"></span><span>${esc(ln)}</span></div>`;
+ const r=D.LM[k];return`<div class="ln t${TYPE[k]}"><i>${i+1}</i><span class="lnbar"></span><span>${r.fields.map((f,j)=>`<span class="seg${click?' click':''}" data-i="${i}" data-j="${j}" ${click?'tabindex="0" role="button"':''} title="${esc(f.name)} · ${f.positions}">${esc(ln.slice(f.start-1,f.end))}</span>`).join('')}</span></div>`}).join('')}
+const tag=t=>`<span class="tag t-${t}">${t}</span>`;
+
+/* ---------- field tables ---------- */
+function fieldTable(id,opts={}){const r=D.LM[id];if(!r)return'';
+ const bar=`<div class="bar" style="--rc:var(--r${TYPE[id]})" aria-hidden="true">${r.fields.map((f,j)=>`<span data-j="${j}" style="flex:${f.length}" title="${esc(f.id)} ${esc(f.name)} · ${f.positions}">${f.length>=5?f.positions:''}</span>`).join('')}</div><div class="ruler"><span>1</span><span>20</span><span>40</span><span>60</span><span>80</span><span>94</span></div>`;
+ const rows=r.fields.map((f,j)=>{const vals=[...(f.permitted_values||[]),f.format].filter(Boolean).join('; ');
+  return`<tr data-j="${j}" id="f-${slug(f.id)}"><td class="pos">${f.positions}</td><td class="num">${f.length}</td><td><b>${esc(f.name)}</b><div class="req">${esc(f.id)} · ${f.data_type} · ${esc(f.requirement)}</div></td><td>${esc(f.description)}${vals?`<div class="req">${esc(vals)}</div>`:''}${f.example?`<div class="req">e.g. <code>${esc(f.example)}</code></div>`:''}</td><td>${tag(f.authority)}</td></tr>`}).join('');
+ return`<div class="fx" data-rec="${id}">${opts.head!==false?`<div class="fxh"><b>${esc(r.title)}</b><a href="#fields-${slug(id)}">Open in field reference →</a></div>`:''}${bar}<div class="tw"><table class="fields"><thead><tr><th>Pos</th><th>Len</th><th>Field</th><th>Meaning</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+function wireBars(root){root.querySelectorAll('.fx').forEach(fx=>{fx.querySelectorAll('.bar span').forEach(s=>s.onclick=()=>{const j=s.dataset.j;fx.querySelectorAll('.bar span').forEach(x=>x.classList.toggle('on',x===s));fx.querySelectorAll('tr[data-j]').forEach(tr=>tr.classList.toggle('on',tr.dataset.j===j));fx.querySelector(`tr[data-j="${j}"]`).scrollIntoView({block:'nearest',behavior:'smooth'})})})}
+function sampleHTML(key){const s=D.smp.samples[key];if(!s)return'';const ks=kinds(s.lines,key==='entry_web'?'WEB':'');
+ return`<div class="sample"><header><b>${esc(s.title)}</b><button class="btn ghost sm" data-decode="${key}">Decode</button></header><div class="recs"><div class="rec">${recHTML(s.lines,ks,false)}</div></div>${s.note?`<div class="note">${esc(s.note)}</div>`:''}</div>`}
+function wireSamples(root){root.querySelectorAll('[data-decode]').forEach(b=>b.onclick=()=>{const k=b.dataset.decode,s=D.smp.samples[k];const pre=k==='entry_web'?[('5'+' '.repeat(49)+'WEB').padEnd(94)]:[];sessionStorageSet('dec',[...pre,...s.lines].join('\n'));location.hash='decoder'})}
+const sessionStorageSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){window['_'+k]=v}};
+const sessionStorageGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return window['_'+k]}};
+
+/* ---------- markdown ---------- */
+function md(src){
+ src=src.replace(/\{\{fields:([A-Z0-9_]+)\}\}/g,(_,id)=>`<div data-fields="${id}"></div>`).replace(/\{\{sample:([a-z0-9_]+)\}\}/g,(_,k)=>`<div data-sample="${k}"></div>`);
+ let h=DOMPurify.sanitize(marked.parse(src));
+ h=h.replace(/\{(PUB|RULES|FED|GOV|REC|ILL|UNV)\}/g,(_,t)=>tag(t));
+ return h}
+function hydrate(root){
+ root.querySelectorAll('[data-fields]').forEach(d=>d.outerHTML=fieldTable(d.dataset.fields));
+ root.querySelectorAll('[data-sample]').forEach(d=>d.outerHTML=sampleHTML(d.dataset.sample));
+ root.querySelectorAll('table').forEach(t=>{if(!t.parentElement.classList.contains('tw')){const w=document.createElement('div');w.className='tw';t.replaceWith(w);w.appendChild(t)}});
+ root.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
+ root.querySelectorAll('h2,h3').forEach(h=>{if(!h.id)h.id='h-'+h.textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)});
+ wireBars(root);wireSamples(root)}
+
+/* ---------- pages ---------- */
+const M=()=>$('#main');
+const footer=()=>`<footer class="site">Directional reference based on publicly available Nacha information, including the Nacha ACH Guide for Developers. Not the Nacha Operating Rules or legal advice; validate with Nacha experts (e.g., AAPs) before use. The author accepts no responsibility for any use of this material. All examples are fictional. Knowledge v${VERSION}.</footer>`;
+
+function pOverview(){
+ const nf=D.L.reduce((s,r)=>s+r.fields.length,0);
+ M().innerHTML=`<section class="hero"><div><p class="tagline">Understand · Structure · Batch · Validate · Specify</p><h1>The ACH file, field by field</h1><p class="lede">A reference to the Nacha ACH file format for the people who design, build and test it — every record and position, how entries become batches and files, how controls reconcile, and what each return code means.</p><div class="row"><a class="btn big" href="#guide-01-how-ach-works">Start the guide</a><a class="btn big ghost" href="#decoder">Decode a file</a></div></div>
+ <div class="fig" id="ovfig" role="img" aria-label="An ACH file contains batches, batches contain entries, entries can carry addenda"><svg id="ovsvg"></svg></div></section>
+ <div class="stats"><div class="stat"><b>${nf}</b><span>fields across ${D.L.length} record layouts</span></div><div class="stat"><b>${D.sec.codes.length}</b><span>SEC codes, four in full detail</span></div><div class="stat"><b>${D.ret.codes.length}</b><span>return codes with official titles</span></div><div class="stat"><b>${D.scn.scenarios.length}</b><span>batching scenarios, computed and checked</span></div></div>
+ <h2>Where to go</h2><div class="cards">
+ ${[['guide-01-how-ach-works','Guide','Learn the file in nine chapters','From the five participants to controls and padding, with practitioner questions answered in context.'],
+ ['fields','Field reference','Every position, every record','Pick a record and SEC code to see each field, its length, format and source.'],
+ ['sec','SEC codes','PPD, CCD, WEB and CIE in depth','All 23 codes: who receives, which direction, which layout.'],
+ ['batching','Batching','How entries become batches and files','The batch key, ten worked scenarios, and what breaks reconciliation.'],
+ ['returns','Returns and NOCs','Every return and change code','R01–R85 and C01–C14 with Nacha\u2019s titles, grouped and searchable.'],
+ ['decoder','Decoder','Paste a record or a whole file','Colour-coded fields, plain-English meanings and 20+ structural checks.']].map(c=>`<a class="card" href="#${c[0]}"><span class="k">${c[1]}</span><h3>${c[2]}</h3><p>${c[3]}</p></a>`).join('')}</div>
+ <p class="disc"><b>Disclaimer.</b> Directional reference based on publicly available information about Nacha specifications, including the Nacha ACH Guide for Developers. Not the Nacha Operating Rules or legal advice. Validate with Nacha experts (e.g., Accredited ACH Professionals) before use. The author accepts no responsibility for any use of this material. All examples are fictional.</p>`;
+ drawOverview()}
+function drawOverview(){const s=$('#ovsvg'),box=$('#ovfig');if(!s)return;
+ const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;const css=getComputedStyle(document.documentElement),c=v=>css.getPropertyValue(v).trim();
+  const x0=10,w=W-20,rows=[['1','File Header','--r1',0],['5','Batch Header · ACME CORP · PPD PAYROLL','--r5',1],['6','Entry · MARIA GARCIA · $2,450.50','--r6',2],['6','Entry · JAMES OKAFOR · $1,987.25','--r6',2],['7','Addenda · PAY PERIOD 11/08–11/21','--r7',3],['8','Batch Control · count 3 · hash 0016400003','--r5',1],['5','Batch Header · CCD INVOICE','--r5',1],['6','Entry · NORTHWIND SUPPLY · $12,500.00','--r6',2],['8','Batch Control','--r5',1],['9','File Control · 2 batches · block count 2','--r1',0]];
+  const gap=4,rh=Math.max(20,Math.min(30,(H-20-gap*rows.length)/rows.length));let y=10,out='';
+  rows.forEach(r=>{const ind=r[3]*Math.min(26,w*.05),col=c(r[2]);const narrow=W<420;
+   out+=`<g><rect x="${x0+ind}" y="${y}" width="${w-ind}" height="${rh}" rx="6" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-opacity=".55"/><rect x="${x0+ind}" y="${y}" width="5" height="${rh}" rx="2" fill="${col}"/><text x="${x0+ind+16}" y="${y+rh/2+4}" font-family="JetBrains Mono" font-size="${narrow?10.5:12}" fill="${col}" font-weight="600">${r[0]}</text><text x="${x0+ind+34}" y="${y+rh/2+4}" font-family="Inter" font-size="${narrow?11:12.5}" fill="${c('--ink')}">${esc(narrow?r[1].split(' · ')[0]:r[1])}</text></g>`;y+=rh+gap});
+  s.innerHTML=out};
+ const ro=new ResizeObserver(draw);ro.observe(box);draw()}
+
+function pGuide(id){const i=CHAPTERS.findIndex(c=>c[0]===id);if(i<0)return pOverview();
+ const prev=CHAPTERS[i-1],next=CHAPTERS[i+1];
+ M().innerHTML=`<article class="prose"><p class="eyebrow">Guide · Chapter ${i+1} of ${CHAPTERS.length}</p>${md(MD[id])}<nav class="pager">${prev?`<a href="#guide-${prev[0]}"><small>← Previous</small>${esc(prev[1])}</a>`:''}${next?`<a class="nx" href="#guide-${next[0]}"><small>Next →</small>${esc(next[1])}</a>`:''}</nav>${footer()}</article>`;
+ hydrate(M())}
+
+function pFields(param){const id=unslug(param||'')||'FH';
+ const groups=[['File','FH','FC','PAD'],['Batch','BH','BC'],['Entry','ED_PPD_CCD','ED_WEB','ED_CIE'],['Addenda','AD05','AD99','AD98']];
+ const r=D.LM[id];
+ M().innerHTML=`<p class="eyebrow">Reference</p><h1>Field reference</h1><p class="lede">Choose a record. Click a segment of the 94-position bar to jump to its field. Field IDs (like <code>BH-07</code>) are stable, so requirements, test cases and AI assistants can cite them.</p>
+ <div class="filter"><label class="count" for="secsel">Show the entry layout for SEC code</label><select id="secsel"><option value="">—</option>${D.sec.codes.filter(c=>/^ED_/.test(c.entry_layout)).map(c=>`<option value="${c.entry_layout.split(' ')[0]}">${c.code} — ${esc(c.name)}</option>`).join('')}</select></div>
+ ${groups.map(g=>`<div class="chips" role="group" aria-label="${g[0]} records"><span class="count" style="align-self:center;width:64px">${g[0]}</span>${g.slice(1).map(x=>`<button aria-pressed="${x===id}" data-r="${x}">${esc(D.LM[x].title.replace(/ — .*/,'').replace('Company/',''))}${/^(ED_|AD)/.test(x)?' · '+esc(D.LM[x].title.split(' — ')[1]||''):''}</button>`).join('')}</div>`).join('')}
+ <h2 style="margin-top:22px">${esc(r.title)}</h2><p class="count">Record type <code>${r.record_type_code}</code> · applies to ${esc(r.applies_to.join(', '))} · ${tag(r.authority)} · sources ${esc(r.source_ids.join(', '))}</p>
+ ${fieldTable(id,{head:false})}
+ ${depsHTML(r)}${footer()}`;
+ $$('[data-r]').forEach(b=>b.onclick=()=>location.hash='fields-'+slug(b.dataset.r));
+ $('#secsel').onchange=e=>{if(e.target.value)location.hash='fields-'+slug(e.target.value)};
+ wireBars(M())}
+function depsHTML(r){const d=r.fields.flatMap(f=>(f.dependencies||[]).map(x=>[f,x]));if(!d.length)return'';return`<h3>Dependencies and control implications</h3><div class="tw"><table><tbody>${d.map(([f,x])=>`<tr><td class="pos">${esc(f.id)}</td><td>${esc(f.name)}</td><td>${esc(x)}</td></tr>`).join('')}</tbody></table></div>`}
+
+function pSec(param){let filt='all';const codes=D.sec.codes;
+ const F={all:['All',()=>1],detailed:['Covered in detail',c=>c.coverage==='Detailed'],consumer:['Consumer receiver',c=>/Consumer/.test(c.receiver)],business:['Business receiver',c=>/Business/.test(c.receiver)],nonmon:['Non-monetary',c=>/Non-monetary/.test(c.direction)]};
+ const render=()=>{const list=codes.filter(F[filt][1]);$('#secbody').innerHTML=list.map(c=>`<tr id="sec-${c.code.toLowerCase()}"><td><b class="mono">${c.code}</b></td><td><b>${esc(c.name)}</b><div class="req">${esc(c.purpose)}</div></td><td>${esc(c.receiver)}</td><td>${esc(c.direction)}</td><td>${c.coverage==='Detailed'?`<a href="#fields-${slug(c.entry_layout)}">${esc(D.LM[c.entry_layout].title.split(' — ')[1])}</a>`:'<span class="req">Purpose only</span>'}</td><td>${esc(c.addenda)}</td></tr>`).join('');$('#seccount').textContent=list.length+' of '+codes.length+' codes'};
+ M().innerHTML=`<p class="eyebrow">Reference</p><h1>SEC code explorer</h1><p class="lede">All 23 SEC codes Nacha defines: the twelve its public developer guide calls commonly used, plus eleven specialized and non-monetary codes. PPD, CCD, WEB and CIE are covered field by field; the others are described by purpose only.</p>
+ <h2>Where the four detailed layouts differ</h2><div class="tw"><table><thead><tr><th>Positions</th><th>PPD</th><th>CCD</th><th>WEB</th><th>CIE</th></tr></thead><tbody>
+ <tr><td class="pos">1–39</td><td colspan="4">Identical: record type, transaction code, RDFI and check digit, account number, amount</td></tr>
+ <tr><td class="pos">40–54</td><td>Individual Identification Number</td><td>Identification Number</td><td>Individual Identification Number (P2P credit: sender’s name)</td><td><b>Individual Name</b> (15)</td></tr>
+ <tr><td class="pos">55–76</td><td>Individual Name</td><td>Receiving Company Name</td><td>Individual Name</td><td><b>Individual Identification Number</b> (22): account at the biller</td></tr>
+ <tr><td class="pos">77–78</td><td>Discretionary Data</td><td>Discretionary Data</td><td><b>Payment Type Code</b> R / S</td><td>Discretionary Data</td></tr>
+ <tr><td class="pos">79–94</td><td colspan="4">Identical: addenda indicator and trace number</td></tr></tbody></table></div>
+ <h2>All 23 codes</h2><div class="chips" role="group" aria-label="Filter">${Object.entries(F).map(([k,v])=>`<button data-f="${k}" aria-pressed="${k==='all'}">${v[0]}</button>`).join('')}</div><p class="count" id="seccount"></p>
+ <div class="tw"><table><thead><tr><th>Code</th><th>Name and purpose</th><th>Receiver</th><th>Direction</th><th>Layout</th><th>Addenda</th></tr></thead><tbody id="secbody"></tbody></table></div>
+ <p class="count">Source: Nacha ACH Guide for Developers, “Commonly Used SEC Codes” ${tag('PUB')}</p>${footer()}`;
+ $$('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});render();
+ if(param){const tr=document.getElementById('sec-'+param);if(tr){tr.classList.add('flash');tr.scrollIntoView({block:'center'})}}}
+
+function pBatching(param){const S=D.scn.scenarios,money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2});
+ M().innerHTML=`<p class="eyebrow">Reference</p><h1>Batching intelligence</h1><p class="lede">Entries share a batch only when four things match. Everything else — receiving bank, amount, even debit versus credit under Service Class 200 — can vary inside a batch.</p>
+ <div class="fig" id="batfig" style="min-height:300px" role="img" aria-label="Six entries grouped into three batches by SEC code, effective date, company and description"><svg id="batsvg"></svg></div>
+ <h2>The batch key</h2><div class="tw"><table><thead><tr><th>Must match</th><th>Field</th><th>Why</th></tr></thead><tbody>
+ <tr><td>SEC code</td><td class="pos">BH 51–53</td><td>One rulebook and one entry layout per batch</td></tr><tr><td>Effective Entry Date</td><td class="pos">BH 70–75</td><td>One intended settlement day per batch</td></tr><tr><td>Company Identification</td><td class="pos">BH 41–50</td><td>One Originator per batch</td></tr><tr><td>Company Entry Description</td><td class="pos">BH 54–63</td><td>One purpose label shown to every Receiver</td></tr></tbody></table></div>
+ <h2>Rules</h2><div class="tw"><table><thead><tr><th>ID</th><th>Rule</th><th>Source</th></tr></thead><tbody>${D.bat.rules.map(r=>`<tr><td class="pos">${r.id}</td><td><b>${esc(r.title)}.</b> ${esc(r.rule)}</td><td>${tag(r.authority)}</td></tr>`).join('')}</tbody></table></div>
+ <h2>Ten scenarios</h2><p>Every record, count, hash and total below is generated and checked by code from the shared field definitions. Scenarios 7–10 are deliberately broken.</p>
+ ${S.map(s=>`<details class="sc" id="scn-${s.n}"${String(s.n)===param?' open':''}><summary><span class="mono">${s.n}</span><span>${esc(s.title)}</span><span class="badge ${s.negative?'b-no':'b-ok'}">${s.negative?'Fails validation':'Reconciles'}</span></summary><div class="body">
+ <dl class="dl"><dt>Situation</dt><dd>${esc(s.situation)}</dd><dt>Grouping</dt><dd>${esc(s.grouping)}</dd><dt>Why</dt><dd>${esc(s.why)}</dd><dt>Fields</dt><dd>${esc(s.fields)}</dd><dt>Controls</dt><dd>${esc(s.controls)}</dd></dl>
+ <div class="tw"><table><thead><tr><th>Batch</th><th>Company</th><th>SEC</th><th>Description</th><th>Eff.</th><th>SCC</th><th>Count</th><th>Hash</th><th>Debits</th><th>Credits</th></tr></thead><tbody>${s.summary.batches.map(b=>`<tr><td>${b.batch}</td><td>${esc(b.company)}</td><td>${b.sec}</td><td>${esc(b.desc)}</td><td class="pos">${b.eff}</td><td class="pos">${b.scc}</td><td class="num">${b.entry_addenda_count}</td><td class="pos">${b.hash}</td><td class="num">${money(b.debits)}</td><td class="num">${money(b.credits)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="sample"><header><b>${s.summary.file.lines} lines · block count ${s.summary.file.block_count}</b><button class="btn ghost sm" data-scn="${s.n}">Decode and check</button></header><div class="recs"><div class="rec">${recHTML(s.lines,kinds(s.lines),false)}</div></div></div>
+ ${s.findings.length?`<ul class="checks">${s.findings.map(f=>`<li class="no">✗ ${esc(f.rule)}: ${esc(f.message)}</li>`).join('')}</ul>`:'<ul class="checks"><li class="ok">✓ All lengths, check digits, counts, hashes, totals and padding reconcile.</li></ul>'}</div></details>`).join('')}${footer()}`;
+ $$('[data-scn]').forEach(b=>b.onclick=()=>{sessionStorageSet('dec',S.find(x=>String(x.n)===b.dataset.scn).lines.join('\n'));location.hash='decoder'});
+ drawBatching();if(param){const d=$('#scn-'+param);if(d)d.scrollIntoView({block:'start'})}}
+function drawBatching(){const s=$('#batsvg'),box=$('#batfig');if(!s)return;
+ const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;const css=getComputedStyle(document.documentElement),c=v=>css.getPropertyValue(v).trim();const narrow=W<560;
+  const E=[['PPD','27 Nov','ACME','PAYROLL',0],['PPD','27 Nov','ACME','PAYROLL',0],['CCD','27 Nov','ACME','INVOICE',1],['PPD','30 Nov','ACME','PAYROLL',2],['PPD','27 Nov','ACME','PAYROLL',0],['CCD','27 Nov','ACME','INVOICE',1]];
+  const B=[['Batch 1','PPD · 27 Nov · ACME · PAYROLL'],['Batch 2','CCD · 27 Nov · ACME · INVOICE'],['Batch 3','PPD · 30 Nov · ACME · PAYROLL']];
+  const lw=narrow?W*.42:W*.38,rx=W-(narrow?W*.48:W*.42)-6,rw=W-rx-6,eh=(H-30)/E.length,bh=(H-30-16)/3;let o=`<text x="6" y="14" font-family="Inter" font-size="12" fill="${c('--mute')}">Entries (SEC · date · company · description)</text><text x="${rx}" y="14" font-family="Inter" font-size="12" fill="${c('--mute')}">Batches</text>`;
+  const by=i=>24+i*(bh+8);
+  E.forEach((e,i)=>{const y=24+i*eh,cy=y+(eh-6)/2,b=e[4],ty=by(b)+bh/2;o+=`<path d="M${6+lw} ${cy} C ${(6+lw+rx)/2} ${cy}, ${(6+lw+rx)/2} ${ty}, ${rx} ${ty}" fill="none" stroke="${c('--r5')}" stroke-opacity=".45" stroke-width="1.4"/><rect x="6" y="${y}" width="${lw}" height="${eh-6}" rx="6" fill="${c('--r6')}" fill-opacity=".12" stroke="${c('--r6')}" stroke-opacity=".5"/><text x="16" y="${cy+4}" font-family="JetBrains Mono" font-size="${narrow?10:11.5}" fill="${c('--ink')}">${esc(narrow?e[0]+' · '+e[1]:e.slice(0,4).join(' · '))}</text>`});
+  B.forEach((b,i)=>{const y=by(i);o+=`<rect x="${rx}" y="${y}" width="${rw}" height="${bh}" rx="8" fill="${c('--r5')}" fill-opacity=".12" stroke="${c('--r5')}" stroke-opacity=".6"/><text x="${rx+12}" y="${y+22}" font-family="Manrope" font-weight="700" font-size="13.5" fill="${c('--ink')}">${b[0]}</text><text x="${rx+12}" y="${y+40}" font-family="JetBrains Mono" font-size="${narrow?9.5:11}" fill="${c('--mute')}">${esc(narrow?b[1].split(' · ').slice(0,2).join(' · '):b[1])}</text>`});
+  s.innerHTML=o};
+ const ro=new ResizeObserver(draw);ro.observe(box);draw()}
+
+function pReturns(param){let cat='All',q='';const C=D.ret.codes,cats=['All',...new Set(C.map(c=>c.category))];
+ const render=()=>{const list=C.filter(c=>(cat==='All'||c.category===cat)&&(!q||(c.code+' '+c.title+' '+c.category).toLowerCase().includes(q)));
+  $('#rbody').innerHTML=list.map(c=>`<tr id="r-${c.code.toLowerCase()}"><td><b class="mono">${c.code}</b></td><td>${esc(c.title)}${c.title_note?`<div class="req">${esc(c.title_note)}</div>`:''}</td><td>${esc(c.category)}</td><td>${c.return_rate?esc(c.return_rate.replace(' — PUB S13','')):''}</td></tr>`).join('');$('#rcount').textContent=list.length+' of '+C.length+' codes'};
+ M().innerHTML=`<p class="eyebrow">Reference</p><h1>Return and NOC codes</h1><p class="lede">Every return reason code and change code, with Nacha\u2019s official titles from its public ISO 20022 mapping guide (Aug 2023). The categories are this reference\u2019s own grouping.</p>
+ <p>Record layouts: <a href="#fields-ad99">return addenda (type 99)</a> · <a href="#fields-ad98">NOC addenda (type 98)</a> · <a href="#guide-07-addenda-returns">how returns and NOCs are built</a></p>
+ <blockquote><p><strong>How to read this.</strong> Titles ${tag('PUB')} are Nacha\u2019s wording. Return timeframes and usage rules are set by the licensed Nacha Operating Rules and are not reproduced here. Codes added or changed after Aug 2023 may be missing — confirm against the current Rules.</p></blockquote>
+ <div class="filter"><input id="rq" type="search" placeholder="Filter: R10, unauthorized, deceased…" aria-label="Filter return codes"><span class="count" id="rcount"></span></div>
+ <div class="chips" role="group" aria-label="Category">${cats.map(x=>`<button data-c="${esc(x)}" aria-pressed="${x==='All'}">${esc(x)}</button>`).join('')}</div>
+ <div class="tw"><table><thead><tr><th>Code</th><th>Title (Nacha)</th><th>Category</th><th>Notes</th></tr></thead><tbody id="rbody"></tbody></table></div>
+ <h2>Notification of Change codes</h2><p>A Notification of Change means a payment posted but some of its information was wrong; the change code says what to correct. See the <a href="#guide-07-addenda-returns">returns chapter</a>.</p>
+ <div class="tw"><table><thead><tr><th>Code</th><th>Title</th><th>Source</th></tr></thead><tbody>${D.noc.codes.map(c=>`<tr id="r-${c.code.toLowerCase()}"><td><b class="mono">${esc(c.code)}</b></td><td>${esc(c.title)}</td><td>${tag(c.authority)}</td></tr>`).join('')}</tbody></table></div>${footer()}`;
+ $('#rq').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+ $$('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$$('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});render();
+ if(param){const tr=document.getElementById('r-'+param);if(tr){tr.classList.add('flash');tr.scrollIntoView({block:'center'})}}}
+
+function pCodes(){
+ M().innerHTML=`<p class="eyebrow">Reference</p><h1>Codes and values</h1><p class="lede">The code lists that drive batch and entry formatting. Debit and credit always describe the Receiver\u2019s account.</p>
+ <h2>Transaction codes</h2><p class="count">${esc(D.tc.rule)}</p><div class="tw"><table><thead><tr><th>Code</th><th>Account</th><th>Kind</th><th>Meaning</th><th>Side</th><th>Source</th></tr></thead><tbody>${D.tc.codes.map(c=>`<tr id="tc-${c.code}"><td><b class="mono">${c.code}</b></td><td>${c.account}</td><td>${esc(c.kind||"")}</td><td>${esc(c.meaning)}</td><td>${c.side}</td><td>${tag(c.authority)}</td></tr>`).join('')}</tbody></table></div>
+ <h2>Service Class Codes</h2><div class="tw"><table><thead><tr><th>Code</th><th>Meaning</th><th>Source</th></tr></thead><tbody>${D.scc.codes.map(c=>`<tr><td><b class="mono">${c.code}</b></td><td>${esc(c.meaning)}</td><td>${tag(c.authority)}</td></tr>`).join('')}</tbody></table></div>
+ <h2>Required Company Entry Descriptions</h2><div class="tw"><table><thead><tr><th>Value</th><th>Required when</th><th>Not for</th><th>Source</th></tr></thead><tbody>${D.ced.descriptions.map(c=>`<tr><td><b class="mono">${esc(c.value)}</b>${c.effective?`<div class="req">since ${c.effective}</div>`:''}</td><td>${esc(c.when)}</td><td>${esc(c.not_for||'')}</td><td>${tag(c.authority)}</td></tr>`).join('')}</tbody></table></div>
+ <h2>Validation rules</h2><p class="count">The typical outcome column is an engineering recommendation; actual handling is institution policy.</p><div class="tw"><table><thead><tr><th>ID</th><th>Check</th><th>Typical outcome</th><th>Source</th></tr></thead><tbody>${D.val.rules.map(r=>`<tr><td class="pos">${r.id}</td><td><b>${esc(r.title)}.</b> ${esc(r.rule)}</td><td>${esc(r.typical_outcome)}</td><td>${tag(r.authority)}</td></tr>`).join('')}</tbody></table></div>${footer()}`}
+
+/* ---------- decoder ---------- */
+const cd=r=>{const w=[3,7,1,3,7,1,3,7];let s=0;for(let i=0;i<8;i++)s+=(+r[i])*w[i];return(10-s%10)%10};
 const isDebit=tc=>+String(tc)[1]>=5;
-const classify=(ln,ctx)=>{const t=ln[0];
- if(t==='1')return'FH';
- if(t==='5'){ctx.sec=ln.slice(50,53);return'BH'}
- if(t==='6')return /WEB|TEL/.test(ctx.sec)?'WEB':/CIE|MTE/.test(ctx.sec)?'CIE':'ED';
- if(t==='7'){const a=ln.slice(1,3);return a==='99'?'RET':a==='98'?'NOC':'AD'}
- if(t==='8')return'BC';
- if(t==='9')return /^9{94}$/.test(ln)?'PAD':'FC';
- return'UNK'};
-const pos=f=>f[1]===1?String(f[0]):f[0]+'–'+(f[0]+f[1]-1);
-
-function render(el,info,lines){
- const ctx={sec:''};let a='',b='';for(let i=1;i<=94;i++){a+=i%10?' ':String(i/10%10);b+=String(i%10)}
- const kinds=lines.map(ln=>classify(ln.padEnd(94),ctx));
- el.innerHTML=`<div class="ruler">${a}</div><div class="ruler">${b}</div>`+lines.map((raw,i)=>{const k=kinds[i],ln=raw.padEnd(94);const bad=raw.length!==94;
-  return `<div class="ln r${bad?'x':RC[k]}"><b>${i+1}</b><span>${L[k].f.map((f,j)=>`<span class="f f${j%2}" tabindex="0" role="button" data-i="${i}" data-j="${j}">${esc(ln.substr(f[0]-1,f[1]))}</span>`).join('')}</span></div>`}).join('');
- const show=s=>{el.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');
-  const i=+s.dataset.i,k=kinds[i],f=L[k].f[+s.dataset.j],v=lines[i].padEnd(94).substr(f[0]-1,f[1]);
-  info.innerHTML=`<div><div class="k">Line ${i+1} · ${esc(L[k].t)}</div><div class="v">${esc(f[2])}</div><div class="k">Positions ${pos(f)} · ${f[1]} char${f[1]>1?'s':''} · ${f[3]==='N'?'numeric':f[3]==='A'?'alphanumeric':'blank'}</div></div><div><div class="val">${esc(v.replace(/ /g,'·'))}</div><p style="margin:6px 0 0">${esc(f[4])}</p></div>`};
- el.onclick=e=>{const s=e.target.closest('.f');if(s)show(s)};
- el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('f')){e.preventDefault();show(e.target)}};
- const first=el.querySelector('.ln:not(.r9) .f[data-j="1"]')||el.querySelector('.f');if(first)show(first);else info.innerHTML='';
- return kinds}
-
-/* ---------- validation ---------- */
-function validate(lines,kinds){
- const out=[],ok=(t)=>out.push(['ok','✓ '+t]),no=(t)=>out.push(['no','✗ '+t]);
- const badLen=lines.map((l,i)=>l.length!==94?i+1:0).filter(Boolean);
- badLen.length?no(`Line${badLen.length>1?'s':''} ${badLen.slice(0,8).join(', ')} ${badLen.length>1?'are':'is'} not 94 characters`):ok(`All ${lines.length} line${lines.length>1?'s are':' is'} 94 characters`);
- const full=kinds[0]==='FH'&&kinds.includes('FC');
- let b=null,bc=0,fEnt=0,fHash=0,fDr=0,fCr=0;
- lines.forEach((raw,i)=>{const ln=raw.padEnd(94),k=kinds[i];
-  if(k==='BH'){b={n:i+1,scc:ln.slice(1,4),co:ln.slice(40,50),odfi:ln.slice(79,87),bn:ln.slice(87,94),cnt:0,hash:0,dr:0,cr:0,addFlag:false}}
-  else if(['ED','WEB','CIE'].includes(k)){const r8=ln.slice(3,11),c=ln[11];
-   if(/^\d{8}$/.test(r8)&&String(cd(r8))!==c)no(`Line ${i+1}: check digit ${c} should be ${cd(r8)} for ${r8}`);
-   const tc=ln.slice(1,3),amt=+ln.slice(29,39)||0;
-   if(b){b.cnt++;b.hash+=+r8||0;isDebit(tc)?b.dr+=amt:b.cr+=amt;
-    if(b.odfi.trim()&&ln.slice(79,87)!==b.odfi&&!['21','26','31','36','41','46','51','56'].includes(tc))no(`Line ${i+1}: trace starts ${ln.slice(79,87)}, batch ODFI is ${b.odfi}`)}
-   const next=kinds[i+1];if(ln[78]==='1'&&!['AD','RET','NOC'].includes(next))no(`Line ${i+1}: addenda indicator is 1 but no addenda follows`);
-   if(ln[78]==='0'&&['AD','RET','NOC'].includes(next))no(`Line ${i+1}: addenda follows but indicator is 0`)}
-  else if(['AD','RET','NOC'].includes(k)){if(b)b.cnt++}
-  else if(k==='BC'&&b){bc++;const want={cnt:String(b.cnt).padStart(6,'0'),hash:String(b.hash).padStart(10,'0').slice(-10),dr:String(b.dr).padStart(12,'0'),cr:String(b.cr).padStart(12,'0')};
-   const got={cnt:ln.slice(4,10),hash:ln.slice(10,20),dr:ln.slice(20,32),cr:ln.slice(32,44)};
-   const errs=[];if(got.cnt!==want.cnt)errs.push(`count ${got.cnt}≠${want.cnt}`);if(got.hash!==want.hash)errs.push(`hash ${got.hash}≠${want.hash}`);if(got.dr!==want.dr)errs.push(`debits ${got.dr}≠${want.dr}`);if(got.cr!==want.cr)errs.push(`credits ${got.cr}≠${want.cr}`);
-   if(ln.slice(1,4)!==b.scc)errs.push('service class differs from header');if(ln.slice(44,54)!==b.co)errs.push('company ID differs');if(ln.slice(87,94)!==b.bn)errs.push('batch number differs');
-   errs.length?no(`Batch ${+b.bn||bc} (line ${i+1}): ${errs.join('; ')}`):ok(`Batch ${+b.bn||bc}: count, hash and totals match`);
-   fEnt+=b.cnt;fHash+=b.hash;fDr+=b.dr;fCr+=b.cr;b=null}
-  else if(k==='FC'&&full){const total=lines.length,blocks=Math.ceil(total/10);
-   const want={bat:String(bc).padStart(6,'0'),blk:String(blocks).padStart(6,'0'),ent:String(fEnt).padStart(8,'0'),hash:String(fHash).padStart(10,'0').slice(-10),dr:String(fDr).padStart(12,'0'),cr:String(fCr).padStart(12,'0')};
-   const got={bat:ln.slice(1,7),blk:ln.slice(7,13),ent:ln.slice(13,21),hash:ln.slice(21,31),dr:ln.slice(31,43),cr:ln.slice(43,55)};
-   const errs=Object.keys(want).filter(x=>want[x]!==got[x]).map(x=>`${({bat:'batch count',blk:'block count',ent:'entry/addenda count',hash:'hash',dr:'debits',cr:'credits'})[x]} ${got[x]}≠${want[x]}`);
-   errs.length?no(`File Control: ${errs.join('; ')}`):ok('File Control: batch count, block count, entries, hash and totals match')}
- });
- if(full){lines.length%10?no(`${lines.length} lines is not a multiple of 10 (padding missing)`):ok(`${lines.length} lines = ${lines.length/10} block${lines.length>10?'s':''} of 10`);
-  const fcAt=kinds.indexOf('FC');if(kinds.slice(fcAt+1).some(k=>k!=='PAD'))no('Only all-9 padding may follow the File Control')}
+function validate(lines,ks){const out=[],ok=t=>out.push(['ok','✓ '+t]),no=t=>out.push(['no','✗ '+t]);
+ const bad=lines.map((l,i)=>l.length!==94?i+1:0).filter(Boolean);bad.length?no(`VR-001: line${bad.length>1?'s':''} ${bad.slice(0,10).join(', ')} not 94 characters (trailing spaces may have been trimmed when pasting)`):ok(`VR-001: all ${lines.length} line${lines.length>1?'s are':' is'} 94 characters`);
+ const full=ks[0]==='FH'&&ks.includes('FC');let b=null,bc=0,fE=0,fH=0,fD=0,fC=0,fcSeen=false,sec='';
+ lines.forEach((raw,i)=>{const ln=raw.padEnd(94),k=ks[i],n=i+1;
+  if(fcSeen){if(k!=='PAD')no(`VR-017: line ${n} after the File Control is not padding`);return}
+  if(k==='FH'){if(i!==0)no(`VR-002: File Header at line ${n}`);if(ln.slice(1,3)!=='01'||ln.slice(34,37)!=='094'||ln.slice(37,39)!=='10'||ln[39]!=='1')no('VR-003: File Header constants (01, 094, 10, 1) are wrong')}
+  else if(k==='BH'){if(b)no(`VR-002: batch header at line ${n} before the previous batch control`);sec=ln.slice(50,53);b={scc:ln.slice(1,4),co:ln.slice(40,50),odfi:ln.slice(79,87),bn:ln.slice(87,94),cnt:0,h:0,dr:0,cr:0}}
+  else if(k==='EDX'){if(b){b.cnt++;b.unc=true}}
+  else if(/^ED_/.test(k)){if(!b&&full){no(`VR-002: entry at line ${n} outside a batch`);return}const r8=ln.slice(3,11),c=ln[11],tc=ln.slice(1,3),amt=+ln.slice(29,39)||0;
+   if(/^\d{8}$/.test(r8)&&String(cd(r8))!==c)no(`VR-004: line ${n} check digit ${c} should be ${cd(r8)} for ${r8}`);
+   if(b){b.cnt++;b.h+=+r8||0;if(isDebit(tc)){b.dr+=amt;if(b.scc==='220')no(`VR-020: line ${n} debit code ${tc} in a 220 (credits-only) batch`)}else{b.cr+=amt;if(b.scc==='225')no(`VR-020: line ${n} credit code ${tc} in a 225 (debits-only) batch`)}
+    if(sec==='CIE'&&isDebit(tc))no(`VR-019: line ${n} CIE debit`);
+    if(!['21','26','31','36','41','46','51','56'].includes(tc)&&ln.slice(79,87)!==b.odfi)no(`VR-006: line ${n} trace starts ${ln.slice(79,87)}, batch ODFI is ${b.odfi}`)}
+   if(['23','28','33','38','43','48','53'].includes(tc)&&amt)no(`VR-021: line ${n} prenote with a non-zero amount`);
+   const nx=ks[i+1];if(ln[78]==='1'&&!/^AD/.test(nx||''))no(`VR-007: line ${n} addenda indicator is 1 but no addenda follows`);if(ln[78]==='0'&&/^AD/.test(nx||''))no(`VR-007: line ${n} addenda follows but indicator is 0`)}
+  else if(/^AD/.test(k)){if(b)b.cnt++;const p=lines[i-1]?.padEnd(94);if(k==='AD05'&&p&&p[0]==='6'&&ln.slice(87,94)!==p.slice(87,94))no(`VR-009: line ${n} addenda sequence ${ln.slice(87,94)} ≠ entry trace ${p.slice(87,94)}`)}
+  else if(k==='BC'){if(!b){no(`VR-002: batch control at line ${n} without a header`);return}bc++;const W={cnt:String(b.cnt).padStart(6,'0'),h:String(b.h).padStart(10,'0').slice(-10),dr:String(b.dr).padStart(12,'0'),cr:String(b.cr).padStart(12,'0')},G={cnt:ln.slice(4,10),h:ln.slice(10,20),dr:ln.slice(20,32),cr:ln.slice(32,44)};
+   const e=[];if(G.cnt!==W.cnt)e.push(`VR-010 count ${G.cnt}≠${W.cnt}`);if(G.h!==W.h)e.push(`VR-011 hash ${G.h}≠${W.h}`);if(G.dr!==W.dr)e.push(`VR-012 debits ${G.dr}≠${W.dr}`);if(G.cr!==W.cr)e.push(`VR-012 credits ${G.cr}≠${W.cr}`);if(ln.slice(1,4)!==b.scc||ln.slice(44,54)!==b.co||ln.slice(79,87)!==b.odfi||ln.slice(87,94)!==b.bn)e.push('VR-013 control does not match its header');
+   if(b.unc)out.push(['ok',`ℹ Batch ${+b.bn||bc}: SEC code not covered here; only the entry/addenda count is checked`]),e.splice(0,e.length,...e.filter(x=>x.startsWith('VR-010')||x.startsWith('VR-013')));e.length?no(`Batch ${+b.bn||bc}: ${e.join('; ')}`):b.unc||ok(`Batch ${+b.bn||bc}: count, hash and totals reconcile`);fE+=b.cnt;fH+=b.h;fD+=b.dr;fC+=b.cr;b=null}
+  else if(k==='FC'){fcSeen=true;if(!full)return;const blocks=Math.ceil(lines.length/10),W={bat:String(bc).padStart(6,'0'),blk:String(blocks).padStart(6,'0'),ent:String(fE).padStart(8,'0'),h:String(fH).padStart(10,'0').slice(-10),dr:String(fD).padStart(12,'0'),cr:String(fC).padStart(12,'0')},G={bat:ln.slice(1,7),blk:ln.slice(7,13),ent:ln.slice(13,21),h:ln.slice(21,31),dr:ln.slice(31,43),cr:ln.slice(43,55)},nm={bat:'VR-014 batch count',blk:'VR-016 block count',ent:'VR-014 entry/addenda count',h:'VR-015 hash',dr:'VR-015 debits',cr:'VR-015 credits'};
+   const e=Object.keys(W).filter(x=>W[x]!==G[x]).map(x=>`${nm[x]} ${G[x]}≠${W[x]}`);e.length?no('File Control: '+e.join('; ')):ok('File Control: batch count, block count, entries, hash and totals reconcile')}
+  else if(!k)no(`Line ${n}: unknown record type "${ln[0]}"`)});
+ if(full)lines.length%10?no(`VR-016: ${lines.length} lines is not a multiple of 10`):ok(`VR-016: ${lines.length} lines = ${lines.length/10} block${lines.length>10?'s':''} of 10`);
+ if(!full&&lines.length>1)out.push(['ok','ℹ Partial file: file-level checks run only when a File Header and File Control are present']);
  return out}
-
-function decode(){const lines=$('#din').value.replace(/\r/g,'').split('\n').filter(l=>l.trim().length);
- if(!lines.length){$('#dout').innerHTML='';$('#dinfo').innerHTML='';$('#dchk').innerHTML='';return}
- const kinds=render($('#dout'),$('#dinfo'),lines);
- $('#dchk').innerHTML=validate(lines,kinds).map(x=>`<li class="${x[0]}">${esc(x[1])}</li>`).join('')}
-$('#dgo').onclick=decode;$('#dclr').onclick=()=>{$('#din').value='';decode();$('#din').focus()};
-
-/* ---------- tabs ---------- */
-$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('#p-dec').hidden=b.dataset.t!=='dec';$('#p-bld').hidden=b.dataset.t!=='bld';if(b.dataset.t==='bld')build()});
+function infoHTML(k,f,v,n){return`<div><div class="k">${n?`Line ${n} · `:''}${esc(D.LM[k].title)}</div><div class="v">${esc(f.name)}</div><div class="k">${esc(f.id)} · positions ${f.positions} · ${f.length} char${f.length>1?'s':''} · ${f.data_type.toLowerCase()} · ${esc(f.requirement)}</div></div><div><div class="val">${esc(v.replace(/ /g,'·'))}</div><p style="margin:8px 0 0;font-size:14.5px">${esc(f.description)}</p>${f.dependencies?.length?`<p class="req" style="margin:4px 0 0">${esc(f.dependencies.join(' · '))}</p>`:''}</div>`}
+function wireRec(el,info,lines,ks){const show=s=>{el.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');const i=+s.dataset.i,k=ks[i],f=D.LM[k].fields[+s.dataset.j];info.innerHTML=infoHTML(k,f,lines[i].padEnd(94).slice(f.start-1,f.end),i+1)};
+ el.onclick=e=>{const s=e.target.closest('.seg.click');if(s)show(s)};el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('seg')){e.preventDefault();show(e.target)}};
+ const first=el.querySelector('.ln:not(.t9) .seg.click[data-j="1"]')||el.querySelector('.seg.click');if(first)show(first);else info.innerHTML=''}
+function pDecoder(){const def=sessionStorageGet('dec')||D.smp.samples.full_file.lines.join('\n');
+ M().innerHTML=`<p class="eyebrow">Tools</p><h1>Record decoder</h1><p class="lede">Paste one record or a whole file. Each field is colour-coded by record type; click any field to see what it is. File-level checks run when a File Header and File Control are present.</p>
+ <div class="panel"><textarea id="din" spellcheck="false" aria-label="Nacha records">${esc(def)}</textarea><div class="row"><button class="btn" id="dgo">Decode and check</button><button class="btn ghost" id="dsample">Load sample file</button><button class="btn ghost" id="dclr">Clear</button></div>
+ <div class="legend"><span><i style="background:var(--r1)"></i>File header / control</span><span><i style="background:var(--r5)"></i>Batch header / control</span><span><i style="background:var(--r6)"></i>Entry</span><span><i style="background:var(--r7)"></i>Addenda</span><span><i style="background:var(--r9)"></i>Padding</span></div></div>
+ <div class="panel"><div style="overflow-x:auto"><div class="rec" id="dout"></div></div><div class="info" id="dinfo"></div><ul class="checks" id="dchk"></ul></div>${footer()}`;
+ const run=()=>{const lines=$('#din').value.replace(/\r/g,'').split('\n').filter(l=>l.trim().length);sessionStorageSet('dec',$('#din').value);if(!lines.length){$('#dout').innerHTML='';$('#dinfo').innerHTML='';$('#dchk').innerHTML='';return}
+  const ks=kinds(lines);$('#dout').innerHTML=recHTML(lines,ks,true);wireRec($('#dout'),$('#dinfo'),lines,ks);$('#dchk').innerHTML=validate(lines,ks).map(x=>`<li class="${x[0]}">${esc(x[1])}</li>`).join('')};
+ $('#dgo').onclick=run;$('#dclr').onclick=()=>{$('#din').value='';run();$('#din').focus()};$('#dsample').onclick=()=>{$('#din').value=D.smp.samples.full_file.lines.join('\n');run()};run()}
 
 /* ---------- builder ---------- */
-const fit=(f,v)=>{v=v==null?'':String(v);const n=f[1];if(f[3]==='B'||v==='')return' '.repeat(n);return f[3]==='N'?v.padStart(n,'0').slice(-n):v.padEnd(n,' ').slice(0,n)};
-let built='';
-function build(){const g=k=>$('#b-'+k).value.trim(),m=[];
- const sec=g('sec'),tc=g('tc'),rt=g('rt').replace(/\D/g,''),amt=Math.round(parseFloat(g('am').replace(/[$,]/g,''))*100)||0,pre=['3','8'].includes(tc[1]);
- if(rt.length!==9)m.push(['no','✗ Routing number needs exactly 9 digits']);else if(cd(rt)!==+rt[8])m.push(['no',`✗ Check digit fails: the first 8 digits call for ${cd(rt)}, not ${rt[8]}`]);else m.push(['ok','✓ Routing check digit is valid']);
- if(sec==='CIE'&&isDebit(tc))m.push(['no','✗ CIE is credit-only: use 22 or 32']);
- if(sec==='WEB'&&!isDebit(tc))m.push(['no','✗ WEB credits are only for person-to-person transfers; put the sender\'s name in 40–54']);
- if(pre&&amt)m.push(['no','✗ Prenotes carry a zero amount']);if(!pre&&!amt)m.push(['no','✗ A live entry needs an amount']);
- if(sec==='CIE'&&g('nm').length>15)m.push(['no','✗ CIE names are cut to 15 characters (40–54)']);
- if(sec!=='CIE'&&g('id').length>15)m.push(['no','✗ The ID field is 15 characters for this SEC code']);
- const tr=g('tr').replace(/\D/g,'');if(tr.length!==15)m.push(['no','✗ Trace number needs 15 digits']);
- const r8=(rt+'00000000').slice(0,8),c=rt[8]||'',a=g('ac'),am=pre?0:amt,id=g('id').toUpperCase(),nm=g('nm').toUpperCase(),ad=g('ad');
- const k=sec==='CIE'?'CIE':sec==='WEB'?'WEB':'ED';
- const vals=k==='CIE'?['6',tc,r8,c,a,am,nm,id,'',ad,tr]:k==='WEB'?['6',tc,r8,c,a,am,id,nm,g('pt'),ad,tr]:['6',tc,r8,c,a,am,id,nm,'',ad,tr];
- built=L[k].f.map((f,i)=>fit(f,vals[i])).join('');
- renderWith(k);
- m.push(['ok',`Length: ${built.length} characters`]);$('#bchk').innerHTML=m.map(x=>`<li class="${x[0]}">${esc(x[1])}</li>`).join('')}
-function renderWith(k){const el=$('#bout'),info=$('#binfo');let a='',b='';for(let i=1;i<=94;i++){a+=i%10?' ':String(i/10%10);b+=String(i%10)}
- el.innerHTML=`<div class="ruler">${a}</div><div class="ruler">${b}</div><div class="ln r6"><b>1</b><span>${L[k].f.map((f,j)=>`<span class="f f${j%2}" tabindex="0" role="button" data-j="${j}">${esc(built.substr(f[0]-1,f[1]))}</span>`).join('')}</span></div>`;
- const show=s=>{el.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');const f=L[k].f[+s.dataset.j],v=built.substr(f[0]-1,f[1]);
-  info.innerHTML=`<div><div class="k">${esc(L[k].t)}</div><div class="v">${esc(f[2])}</div><div class="k">Positions ${pos(f)} · ${f[1]} chars</div></div><div><div class="val">${esc(v.replace(/ /g,'·'))}</div><p style="margin:6px 0 0">${esc(f[4])}</p></div>`};
- el.onclick=e=>{const s=e.target.closest('.f');if(s)show(s)};show(el.querySelector('.f[data-j="5"]'))}
-['sec','tc','rt','ac','am','id','nm','pt','ad','tr'].forEach(k=>$('#b-'+k).addEventListener('input',build));
-$('#bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(built);$('#bcopy').textContent='Copied'}catch(e){$('#bcopy').textContent='Select and copy manually'}setTimeout(()=>$('#bcopy').textContent='Copy record',1500)};
-$('#bdec').onclick=()=>{const sec=$('#b-sec').value;$('#din').value=('5'+' '.repeat(49)+sec).padEnd(94)+'\n'+built;$('#tab-dec').click();decode()};
+const fit=(f,v)=>{v=v==null?'':String(v);const n=f.length;if(f.data_type==='Blank'||v==='')return' '.repeat(n);return f.data_type==='Numeric'?v.padStart(n,'0').slice(-n):v.padEnd(n,' ').slice(0,n)};
+function pBuilder(){
+ M().innerHTML=`<p class="eyebrow">Tools</p><h1>Entry builder</h1><p class="lede">Fill in a payment and get a valid 94-character Entry Detail record, built from the same field definitions as the reference. Sample data only.</p>
+ <div class="panel"><div class="form">
+ <label>SEC code<select id="b-sec"><option>PPD</option><option>CCD</option><option>WEB</option><option>CIE</option></select></label>
+ <label>Transaction code<select id="b-tc"><option value="22">22 checking credit</option><option value="23">23 checking credit prenote</option><option value="27">27 checking debit</option><option value="28">28 checking debit prenote</option><option value="32">32 savings credit</option><option value="33">33 savings credit prenote</option><option value="37">37 savings debit</option><option value="38">38 savings debit prenote</option></select></label>
+ <label>RDFI routing (9 digits)<input id="b-rt" inputmode="numeric" maxlength="9" value="091000019"></label>
+ <label>Account number<input id="b-ac" maxlength="17" value="4433221100"></label>
+ <label>Amount ($)<input id="b-am" inputmode="decimal" value="2450.50"></label>
+ <label>ID number<input id="b-id" maxlength="22" value="EMP0042"></label>
+ <label>Receiver name<input id="b-nm" maxlength="22" value="MARIA GARCIA"></label>
+ <label>Payment type (WEB)<select id="b-pt"><option value="S">S single</option><option value="R">R recurring</option></select></label>
+ <label>Addenda follows?<select id="b-ad"><option value="0">0 no</option><option value="1">1 yes</option></select></label>
+ <label>Trace number (15 digits)<input id="b-tr" inputmode="numeric" maxlength="15" value="123456780000001"></label></div></div>
+ <div class="panel"><div style="overflow-x:auto"><div class="rec" id="bout"></div></div><div class="info" id="binfo"></div><ul class="checks" id="bchk"></ul><div class="row"><button class="btn ghost" id="bcopy">Copy record</button><button class="btn ghost" id="bdec">Open in decoder</button></div></div>${footer()}`;
+ let built='',k='ED_PPD_CCD';
+ const build=()=>{const g=x=>$('#b-'+x).value.trim(),m=[];const sec=g('sec'),tc=g('tc'),rt=g('rt').replace(/\D/g,''),amt=Math.round(parseFloat(g('am').replace(/[$,]/g,''))*100)||0,pre=['3','8'].includes(tc[1]);
+  if(rt.length!==9)m.push(['no','✗ Routing number needs exactly 9 digits']);else if(cd(rt)!==+rt[8])m.push(['no',`✗ Check digit fails: the first 8 digits call for ${cd(rt)}, not ${rt[8]}`]);else m.push(['ok','✓ Routing check digit is valid']);
+  if(sec==='CIE'&&isDebit(tc))m.push(['no','✗ CIE is credit-only: use 22 or 32']);if(sec==='WEB'&&!isDebit(tc))m.push(['no','✗ WEB credits are only for person-to-person transfers; put the sender\u2019s name in 40–54']);
+  if(pre&&amt)m.push(['no','✗ Prenotes carry a zero amount']);if(!pre&&!amt)m.push(['no','✗ A live entry needs an amount']);if(amt>=1e10)m.push(['no','✗ Amount exceeds $99,999,999.99']);
+  if(sec==='CIE'&&g('nm').length>15)m.push(['no','✗ CIE names are cut to 15 characters (40–54)']);if(sec!=='CIE'&&g('id').length>15)m.push(['no','✗ The ID field is 15 characters for this SEC code']);
+  const tr=g('tr').replace(/\D/g,'');if(tr.length!==15)m.push(['no','✗ Trace number needs 15 digits']);
+  k=sec==='CIE'?'ED_CIE':sec==='WEB'?'ED_WEB':'ED_PPD_CCD';const r8=(rt+'00000000').slice(0,8),c=rt[8]||'',a=g('ac'),am=pre?0:amt,id=g('id').toUpperCase(),nm=g('nm').toUpperCase(),ad=g('ad');
+  const vals=k==='ED_CIE'?['6',tc,r8,c,a,am,nm,id,'',ad,tr]:k==='ED_WEB'?['6',tc,r8,c,a,am,id,nm,g('pt'),ad,tr]:['6',tc,r8,c,a,am,id,nm,'',ad,tr];
+  built=D.LM[k].fields.map((f,i)=>fit(f,vals[i])).join('');m.push(['ok',`Length: ${built.length} characters`]);
+  $('#bout').innerHTML=recHTML([built],[k],true);wireRec($('#bout'),$('#binfo'),[built],[k]);const s5=$('#bout').querySelector('.seg[data-j="5"]');if(s5)s5.click();
+  $('#bchk').innerHTML=m.map(x=>`<li class="${x[0]}">${esc(x[1])}</li>`).join('')};
+ ['sec','tc','rt','ac','am','id','nm','pt','ad','tr'].forEach(x=>$('#b-'+x).addEventListener('input',build));
+ $('#bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(built);$('#bcopy').textContent='Copied'}catch(e){$('#bcopy').textContent='Select the record to copy'}setTimeout(()=>$('#bcopy').textContent='Copy record',1600)};
+ $('#bdec').onclick=()=>{sessionStorageSet('dec',('5'+' '.repeat(49)+$('#b-sec').value).padEnd(94)+'\n'+built);location.hash='decoder'};build()}
 
-/* ---------- markdown reference ---------- */
-const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
-function mount(md){
- const html=DOMPurify.sanitize(marked.parse(md));const doc=$('#doc');doc.innerHTML=html;
- const up=md.match(/Last updated:\s*([0-9-]+)/);$('#updated').textContent=up?'Last updated '+up[1]:'';
- const used={};let toc='';
- doc.querySelectorAll('h2,h3').forEach(h=>{let id=slug(h.textContent)||'s';if(used[id])id+='-'+(++used[id]);else used[id]=1;h.id=id;
-  if(h.tagName==='H2')toc+=`<a href="#${id}">${esc(h.textContent.replace(/^Module (\d) — /,'$1 · '))}</a>`;
-  else if(!/^(Q&A|Self-check)$/.test(h.textContent))toc+=`<a class="sub" href="#${id}">${esc(h.textContent)}</a>`});
- $('#toc').innerHTML=toc;
- doc.querySelectorAll('table').forEach(t=>{const w=document.createElement('div');w.className='tablewrap';t.replaceWith(w);w.appendChild(t)});
- doc.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
- doc.querySelectorAll('pre').forEach(p=>{const recs=p.textContent.split('\n').filter(l=>/^[156789]/.test(l)&&l.length===94);
-  if(recs.length){const b=document.createElement('button');b.className='decbtn';b.textContent='Decode';b.onclick=()=>{$('#din').value=recs.join('\n');$('#tab-dec').click();decode();$('.tool').scrollIntoView({behavior:'smooth'})};p.appendChild(b)}});
- const links=$$('#toc a'),heads=$$('#doc h2,#doc h3');
- const spy=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'0px 0px -75% 0px'});
- heads.forEach(h=>spy.observe(h));
- if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
- buildIndex()}
+function pAbout(){M().innerHTML=`<article class="prose">${md(MD.about)}${footer()}</article>`;hydrate(M())}
 
 /* ---------- search ---------- */
-let idx=[];
-function buildIndex(){idx=[];let sec='',sub='';
- $$('#doc h2,#doc h3,#doc p,#doc li,#doc tr,#doc pre').forEach(el=>{if(el.tagName==='H2'){sec=el.textContent;sub=''}else if(el.tagName==='H3')sub=el.textContent;
-  if(el.closest('li')&&el.tagName!=='LI')return;const txt=el.textContent.replace(/\s+/g,' ').trim();if(txt)idx.push({el,txt,low:txt.toLowerCase(),where:sec+(sub?' › '+sub:'')})})}
+let IDX=[];
+function buildIndex(){IDX=[];const tmp=document.createElement('div');
+ CHAPTERS.forEach(([id,title])=>{tmp.innerHTML=DOMPurify.sanitize(marked.parse(MD[id].replace(/\{\{[^}]+\}\}/g,'')));let sec=title;
+  tmp.querySelectorAll('h2,h3,p,li,tr,blockquote').forEach(el=>{if(/H[23]/.test(el.tagName)){sec=el.textContent;return}if(el.closest('blockquote')&&el.tagName!=='BLOCKQUOTE')return;const t=el.textContent.replace(/\s+/g,' ').trim();if(t)IDX.push({t,w:'Guide · '+title+(sec!==title?' › '+sec:''),h:'guide-'+id})})});
+ D.L.forEach(r=>r.fields.forEach(f=>IDX.push({t:`${f.id} ${f.name} positions ${f.positions} (${f.length}) — ${f.description}`,w:'Field · '+r.title,h:'fields-'+slug(r.id)})));
+ D.ret.codes.forEach(c=>IDX.push({t:`${c.code} ${c.title} — ${c.category}`,w:'Return code',h:'returns-'+c.code.toLowerCase()}));
+ D.noc.codes.forEach(c=>IDX.push({t:`${c.code} ${c.title}`,w:'NOC code',h:'returns-'+c.code.toLowerCase()}));
+ D.sec.codes.forEach(c=>IDX.push({t:`${c.code} ${c.name} — ${c.purpose}`,w:'SEC code',h:'sec-'+c.code.toLowerCase()}));
+ D.tc.codes.forEach(c=>IDX.push({t:`${c.code} ${c.account} — ${c.meaning}`,w:'Transaction code',h:'codes'}));
+ D.scn.scenarios.forEach(s=>IDX.push({t:`Scenario ${s.n}: ${s.title} — ${s.situation}`,w:'Batching scenario',h:'batching-'+s.n}))}
 const norm=s=>s.toLowerCase().replace(/[‐-–—]/g,'-');
-function search(q){const box=$('#results');q=q.trim();if(q.length<2){box.innerHTML='';return}
- const terms=norm(q).split(/\s+/).filter(Boolean);
- const hits=idx.filter(x=>{const t=norm(x.txt);return terms.every(w=>t.includes(w))}).slice(0,40);
- if(!hits.length){box.innerHTML=`<div class="res"><button disabled>No matches for “${esc(q)}”</button></div>`;return}
- const hl=s=>{let h=esc(s);terms.forEach(w=>{const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/-/g,'[-‐-–—]')+')','gi');h=h.replace(re,'<mark>$1</mark>')});return h};
- box.innerHTML='<div class="res">'+hits.map((h,i)=>{const t=norm(h.txt),p=Math.max(0,t.indexOf(terms[0])-50);const snip=(p?'…':'')+h.txt.slice(p,p+160)+(h.txt.length>p+160?'…':'');return `<button data-i="${i}"><small>${esc(h.where)}</small>${hl(snip)}</button>`}).join('')+'</div>';
- box.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const el=hits[+b.dataset.i].el;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')})}
-let tmr;$('#q').addEventListener('input',e=>{clearTimeout(tmr);tmr=setTimeout(()=>search(e.target.value),120)});
-$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#results button[data-i]');if(b)b.click()}if(e.key==='Escape'){e.target.value='';search('')}});
-document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#q').focus()}});
+let hits=[],hl=0;
+function search(q){const box=$('#results');q=q.trim();if(q.length<2){box.classList.remove('show');return}
+ const terms=norm(q).split(/\s+/);hits=IDX.filter(x=>{const t=norm(x.t);return terms.every(w=>t.includes(w))});
+ const code=/^[rc]\d{2}$/i.test(q)?hits.findIndex(x=>x.h==='returns-'+q.toLowerCase()):-1;if(code>0)hits.unshift(...hits.splice(code,1));hits=hits.slice(0,30);hl=0;
+ const mk=s=>{let h=esc(s);terms.forEach(w=>{h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/-/g,'[-‐-–—]')+')','gi'),'<mark>$1</mark>')});return h};
+ box.innerHTML=hits.length?hits.map((x,i)=>{const t=norm(x.t),p=Math.max(0,t.indexOf(terms[0])-40);return`<a href="#${x.h}" data-i="${i}" class="${i===0?'hl':''}"><small>${esc(x.w)}</small>${mk((p?'…':'')+x.t.slice(p,p+150)+(x.t.length>p+150?'…':''))}</a>`}).join(''):`<a><small>No matches</small>Nothing found for “${esc(q)}”</a>`;box.classList.add('show')}
+let st;$('#q').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>search(e.target.value),100)});
+$('#q').addEventListener('keydown',e=>{const as=$$('#results a[data-i]');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hl=(hl+(e.key==='ArrowDown'?1:-1)+as.length)%as.length;as.forEach((a,i)=>a.classList.toggle('hl',i===hl))}if(e.key==='Enter'&&as[hl]){as[hl].click()}if(e.key==='Escape'){e.target.value='';search('')}});
+$('#results').addEventListener('click',()=>{setTimeout(()=>{$('#results').classList.remove('show');$('#q').blur()},0)});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#results').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
 
-/* ---------- load ---------- */
-function loadFail(){$('#doc').innerHTML=`<div class="err"><h3 style="margin-top:0">Couldn't load ${SRC}</h3><p>The page reads <code>${SRC}</code> from the same folder. That works once both files are on GitHub Pages (or any web server), but browsers block it when you open the page straight from your computer.</p><p>To preview locally, pick the file here:</p><input type="file" id="pick" accept=".md,text/markdown,text/plain"></div>`;
- $('#pick').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(mount)}}
-{const mk=(k,v)=>L[k].f.map((f,i)=>fit(f,v[i])).join('');
- const S=[mk('FH',['1','01',' 123456780','1123456789','261124','2015','A','094','10','1','SAMPLE BANK','ACME CORP','']),
- mk('BH',['5','220','ACME CORP','','1123456789','PPD','PAYROLL','NOV 25','261125','','1','12345678','1']),
- mk('ED',['6','22','09100001','9','4433221100','245050','EMP0042','MARIA GARCIA','','0','123456780000001']),
- mk('BC',['8','220','1','9100001','0','245050','1123456789','','','12345678','1']),
- mk('FC',['9','1','1','1','9100001','0','245050',''])];
- while(S.length%10)S.push('9'.repeat(94));$('#din').value=S.join('\n')}
-fetch(SRC,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(mount).catch(loadFail);
-decode();
+/* ---------- router ---------- */
+function route(){const h=(location.hash||'#overview').slice(1)||'overview';document.body.classList.remove('nav-open');
+ const [p,...rest]=h.split('-'),param=rest.join('-');markNav(h);
+ try{if(p==='guide')pGuide(param);else if(p==='fields')pFields(param);else if(p==='sec')pSec(param);else if(p==='batching')pBatching(param);else if(p==='returns')pReturns(param);else if(p==='codes')pCodes();else if(p==='decoder')pDecoder();else if(p==='builder')pBuilder();else if(p==='about')pAbout();else pOverview()}
+ catch(e){M().innerHTML=`<div class="err"><b>Something went wrong showing this page.</b><p>${esc(e.message)}</p></div>`;console.error(e)}
+ const t=['returns','sec','batching'].includes(p)&&param?null:window.scrollTo(0,0);
+ document.title=(h==='overview'?'':($('#main h1')?.textContent+' · '))+'ACH File Intelligence'}
+window.addEventListener('hashchange',route);
+
+buildNav();$('#vers').textContent='Knowledge v'+VERSION;
+load().then(()=>{buildIndex();route()}).catch(e=>{M().innerHTML=`<div class="err"><h2 style="margin-top:0">Couldn\u2019t load the reference data</h2><p>The site reads its content from the <code>data/</code> and <code>content/</code> folders. That works on GitHub Pages or any web server, but browsers block it when the page is opened directly from a computer\u2019s disk.</p><p class="req">${esc(e.message)}</p></div>`});
 }
 </script>
 </body>

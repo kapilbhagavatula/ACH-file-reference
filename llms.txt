@@ -1,0 +1,16 @@
+# ACH File Intelligence
+
+> A field-level reference to the Nacha ACH file format (File Header, Batch Header, Entry Detail for PPD/CCD/WEB/CIE, 05 addenda, return (99) and NOC (98) addenda, Batch and File Control, padding), batching rules and scenarios, control-total calculations, all 23 SEC codes by purpose, and Nacha return and NOC code titles. Built only from publicly available Nacha information (Nacha ACH Guide for Developers, nacha.org) and Federal Reserve public pages. Directional reference; validate with Nacha experts. All examples fictional.
+
+## Full text (read this)
+
+- [Full reference, plain HTML](https://kapilbhagavatula.github.io/ACH-file-reference/reference.html): everything on one page, no JavaScript required
+- [Full reference, Markdown](https://kapilbhagavatula.github.io/ACH-file-reference/reference.md)
+
+## Structured data
+
+- [Record layouts](https://kapilbhagavatula.github.io/ACH-file-reference/data/record_layouts.json): every field with ID, positions, length, type, requirement, meaning
+- [SEC codes](https://kapilbhagavatula.github.io/ACH-file-reference/data/sec_codes.json)
+- [Return codes](https://kapilbhagavatula.github.io/ACH-file-reference/data/return_codes.json) and [NOC codes](https://kapilbhagavatula.github.io/ACH-file-reference/data/noc_codes.json)
+- [Batching rules](https://kapilbhagavatula.github.io/ACH-file-reference/data/batching_rules.json) and [validation rules](https://kapilbhagavatula.github.io/ACH-file-reference/data/validation_rules.json)
+- [Batching scenarios](https://kapilbhagavatula.github.io/ACH-file-reference/data/scenarios.json)

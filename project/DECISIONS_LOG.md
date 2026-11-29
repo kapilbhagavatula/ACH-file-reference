@@ -4,6 +4,17 @@ Newest first. Each entry: date · decision · why.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | Restore return (99) and NOC (98) addenda layouts, sourced from Nacha's free ISO 20022 returns guide; restate positions and names (facts), write descriptions in our own words | Owner asked; the layouts are in a free public Nacha document, so the public-only policy is met |
+| 2026-11-29 | The live repo is `kapilbhagavatula/ACH-file-reference` (site …github.io/ACH-file-reference/); earlier notes saying `ACH-reference` refer to the planned name | Owner recreated the repo under this name |
+| 2026-11-29 | Publish the complete transaction-code list, sourcing codes beyond the Developer Guide's eight from the U.S. Treasury data registry (public domain), labelled `GOV` | Owner wants the list complete; government works carry no copyright |
+| 2026-11-29 | List all 23 SEC codes by purpose (from Nacha's public March 2025 RFC); field detail stays limited to PPD, CCD, WEB, CIE | Owner wants complete coverage of codes without detailed specs beyond the four |
+| 2026-11-29 | Drop the ChatGPT plugin/skill pack; ChatGPT reads the website instead, via a no-JavaScript `reference.html` (plus `reference.md`, `llms.txt`) | Owner decision; tools that don't run JavaScript can't read the interactive site |
+| 2026-11-29 | Use only publicly available Nacha and Federal Reserve material; remove anything sourced from or needing the licensed Operating Rules (`RULES` label retired) | Owner instruction: avoid any copyright infringement |
+| 2026-11-29 | Field-level detail only for PPD, CCD, WEB and CIE (+05 addenda); the other eight Developer Guide SEC codes by purpose only; codes outside the Developer Guide (e.g. MTE) removed | Owner instruction; keeps detail to what the public guide publishes |
+| 2026-11-29 | Integrate practitioner Q&As into the guide's narrative instead of a separate Q&A list | Owner feedback: the Q&A format read as incomplete |
+| 2026-11-29 | Remove maintainer instructions from the public site; keep them in README.md | Visitors can't edit the site; the note was for the maintainer only |
+| 2026-11-29 | The website reads `data/*.json` and `content/*.md` at load; no layout data in page code | One definition shared by site and plugin |
+| 2026-11-29 | Use Nacha's public ISO 20022 returns guide (Aug 2023) for return and NOC code titles (PUB); categories are our own (REC); windows RULES | Complete code list without reproducing the licensed Rules |
 | 2026-11-26 | Every file, the skill and every generated requirement carries the disclaimer: directional, based on public Nacha information incl. the Developer Guide; must be approved by Nacha experts (AAPs); author accepts no responsibility | Owner's instruction; limits reliance on unverified content |
 | 2026-11-26 | Plugin target = a ChatGPT **skill** in the open Agent Skills format (SKILL.md + references + data + scripts, uploaded as a ZIP), usable inside a ChatGPT plugin; plus a single-file PDF/Markdown edition | Current OpenAI workflow: plugins package skills; custom GPTs are being retired |
 | 2026-11-26 | Rename the repo `ACH-reference-` → `ACH-reference` | Owner approved; matches the brief's URL |

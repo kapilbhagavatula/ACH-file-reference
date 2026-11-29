@@ -1,7 +1,7 @@
 {
  "schema": "ach-file-intelligence/record-layouts@1",
- "knowledge_version": "1.0.0",
- "generated": "2026-11-26",
+ "knowledge_version": "1.3.0",
+ "generated": "2026-11-29",
  "records": [
   {
    "id": "FH",
@@ -496,7 +496,7 @@
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
      "requirement": "Required",
-     "description": "Originator ID assigned by the ODFI, often 1 + tax ID.",
+     "description": "Originator ID assigned by the ODFI.",
      "example": "1123456789",
      "dependencies": [
       "BC-07 must match",
@@ -561,7 +561,7 @@
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
      "requirement": "Required",
-     "description": "Purpose shown to the Receiver; PAYROLL, PURCHASE, REVERSAL… where required.",
+     "description": "The purpose shown to the Receiver. Some payments need a standard word: PAYROLL, PURCHASE, REVERSAL, ACCTVERIFY…",
      "example": "PAYROLL",
      "dependencies": [
       "Required words for some payments (data/company_entry_descriptions.json)",
@@ -665,11 +665,7 @@
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
      "requirement": "Required",
-     "description": "1 = ODFI is a depository institution bound by the Nacha Rules.",
-     "permitted_values": [
-      "1 (typical)",
-      "0 and 2: see OPEN Q1"
-     ],
+     "description": "Refers to the ODFI initiating the entry (Developer Guide wording).",
      "applies_to": [
       "ALL except IAT"
      ],
@@ -677,8 +673,7 @@
      "source_ids": [
       "S02"
      ],
-     "verification": "Drafted from source; pending re-check",
-     "authority_note": "Value 1 is PUB; values 0 and 2 are RULES (OPEN Q1)"
+     "verification": "Drafted from source; pending re-check"
     },
     {
      "id": "BH-12",
@@ -1055,12 +1050,11 @@
    ]
   },
   {
-   "id": "ED_WEB_TEL",
+   "id": "ED_WEB",
    "record_type_code": "6",
-   "title": "Entry Detail — WEB / TEL layout",
+   "title": "Entry Detail — WEB layout",
    "applies_to": [
-    "WEB",
-    "TEL"
+    "WEB"
    ],
    "authority": "PUB",
    "source_ids": [
@@ -1069,8 +1063,8 @@
    "record_length": 94,
    "fields": [
     {
-     "id": "ED_WEB_TEL-01",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-01",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 1,
      "name": "Record Type Code",
@@ -1093,8 +1087,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-02",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-02",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 2,
      "name": "Transaction Code",
@@ -1125,8 +1119,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-03",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-03",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 3,
      "name": "Receiving DFI Identification",
@@ -1153,8 +1147,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-04",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-04",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 4,
      "name": "Check Digit",
@@ -1181,8 +1175,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-05",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-05",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 5,
      "name": "DFI Account Number",
@@ -1207,8 +1201,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-06",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-06",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 6,
      "name": "Amount",
@@ -1236,8 +1230,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-07",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-07",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 7,
      "name": "Individual Identification Number",
@@ -1260,8 +1254,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-08",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-08",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 8,
      "name": "Individual Name",
@@ -1284,8 +1278,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-09",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-09",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 9,
      "name": "Payment Type Code",
@@ -1296,7 +1290,7 @@
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
      "requirement": "Required",
-     "description": "R recurring, S single. (TEL blank allowed: unverified, OPEN Q4)",
+     "description": "R recurring, S single entry.",
      "applies_to": [
       "WEB",
       "TEL"
@@ -1308,8 +1302,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-10",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-10",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 10,
      "name": "Addenda Record Indicator",
@@ -1320,7 +1314,7 @@
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
      "requirement": "Required",
-     "description": "WEB 0 or 1; TEL always 0.",
+     "description": "0 none, 1 an addenda follows.",
      "permitted_values": [
       "0",
       "1"
@@ -1339,8 +1333,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_WEB_TEL-11",
-     "record": "ED_WEB_TEL",
+     "id": "ED_WEB-11",
+     "record": "ED_WEB",
      "record_type": "6",
      "field_no": 11,
      "name": "Trace Number",
@@ -1368,15 +1362,15 @@
      ],
      "verification": "Drafted from source; pending re-check"
     }
-   ]
+   ],
+   "note": "The public Developer Guide presents this as a combined WEB and TEL layout; only WEB is covered in detail here."
   },
   {
-   "id": "ED_CIE_MTE",
+   "id": "ED_CIE",
    "record_type_code": "6",
-   "title": "Entry Detail — CIE / MTE layout",
+   "title": "Entry Detail — CIE layout",
    "applies_to": [
-    "CIE",
-    "MTE"
+    "CIE"
    ],
    "authority": "PUB",
    "source_ids": [
@@ -1386,8 +1380,8 @@
    "record_length": 94,
    "fields": [
     {
-     "id": "ED_CIE_MTE-01",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-01",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 1,
      "name": "Record Type Code",
@@ -1411,8 +1405,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-02",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-02",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 2,
      "name": "Transaction Code",
@@ -1444,8 +1438,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-03",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-03",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 3,
      "name": "Receiving DFI Identification",
@@ -1473,8 +1467,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-04",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-04",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 4,
      "name": "Check Digit",
@@ -1502,8 +1496,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-05",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-05",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 5,
      "name": "DFI Account Number",
@@ -1529,8 +1523,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-06",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-06",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 6,
      "name": "Amount",
@@ -1559,8 +1553,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-07",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-07",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 7,
      "name": "Individual Name",
@@ -1584,8 +1578,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-08",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-08",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 8,
      "name": "Individual Identification Number",
@@ -1609,8 +1603,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-09",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-09",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 9,
      "name": "Discretionary Data",
@@ -1634,8 +1628,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-10",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-10",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 10,
      "name": "Addenda Record Indicator",
@@ -1666,8 +1660,8 @@
      "verification": "Drafted from source; pending re-check"
     },
     {
-     "id": "ED_CIE_MTE-11",
-     "record": "ED_CIE_MTE",
+     "id": "ED_CIE-11",
+     "record": "ED_CIE",
      "record_type": "6",
      "field_no": 11,
      "name": "Trace Number",
@@ -1706,8 +1700,7 @@
     "PPD",
     "CCD",
     "WEB",
-    "CIE",
-    "CTX"
+    "CIE"
    ],
    "authority": "PUB",
    "source_ids": [
@@ -1866,11 +1859,11 @@
    "record_type_code": "7",
    "title": "Addenda — type 99 (return)",
    "applies_to": [
-    "Returns (original SEC code)"
+    "Return entries"
    ],
-   "authority": "RULES",
+   "authority": "PUB",
    "source_ids": [
-    "S08"
+    "S06"
    ],
    "record_length": 94,
    "fields": [
@@ -1886,16 +1879,19 @@
      "positions": "1",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
+     "requirement": "Mandatory",
      "description": "Always 7.",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "permitted_values": [
+      "7"
+     ]
     },
     {
      "id": "AD99-02",
@@ -1909,16 +1905,19 @@
      "positions": "2–3",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
-     "description": "99 return.",
+     "requirement": "Mandatory",
+     "description": "99 identifies a return addenda.",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "permitted_values": [
+      "99"
+     ]
     },
     {
      "id": "AD99-03",
@@ -1932,16 +1931,17 @@
      "positions": "4–6",
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
-     "requirement": "Required",
-     "description": "R01, R02, R03…",
+     "requirement": "Mandatory",
+     "description": "Why the entry is being returned, e.g. R01, R03. Titles are on the Return and NOC codes page.",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "example": "R03"
     },
     {
      "id": "AD99-04",
@@ -1955,16 +1955,20 @@
      "positions": "7–21",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
-     "description": "Trace of the entry being returned.",
+     "requirement": "Mandatory",
+     "description": "The trace number of the entry being returned, copied from the original. This is what matches the return to the payment.",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "example": "091000010000001",
+     "dependencies": [
+      "= trace number (80–94) of the original entry"
+     ]
     },
     {
      "id": "AD99-05",
@@ -1978,16 +1982,16 @@
      "positions": "22–27",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Conditional",
-     "description": "YYMMDD, only R14/R15.",
+     "requirement": "Optional",
+     "description": "YYMMDD; used only when the return reason concerns a deceased account holder, otherwise blank.",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     },
     {
      "id": "AD99-06",
@@ -2002,15 +2006,18 @@
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
      "requirement": "Required",
-     "description": "RDFI of the original entry.",
+     "description": "First 8 digits of the routing number the original entry was sent to (the returning bank).",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "dependencies": [
+      "= positions 4–11 of the original entry"
+     ]
     },
     {
      "id": "AD99-07",
@@ -2025,15 +2032,15 @@
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
      "requirement": "Optional",
-     "description": "RDFI free text.",
+     "description": "Free-form information from the returning institution.",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     },
     {
      "id": "AD99-08",
@@ -2047,29 +2054,29 @@
      "positions": "80–94",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
-     "description": "Same as the return entry's trace.",
+     "requirement": "Mandatory",
+     "description": "In Nacha's public ISO 20022 mapping guide this field is shown as \"leave blank\" (not carried into the ISO message). Bank file specifications commonly show the return or NOC entry's own trace number here; confirm with your ACH processor.",
      "applies_to": [
-      "Returns (original SEC code)"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     }
    ]
   },
   {
    "id": "AD98",
    "record_type_code": "7",
-   "title": "Addenda — type 98 (notification of change)",
+   "title": "Addenda — type 98 (Notification of Change)",
    "applies_to": [
-    "COR"
+    "NOC (COR) entries"
    ],
-   "authority": "RULES",
+   "authority": "PUB",
    "source_ids": [
-    "S08"
+    "S06"
    ],
    "record_length": 94,
    "fields": [
@@ -2085,16 +2092,19 @@
      "positions": "1",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
+     "requirement": "Mandatory",
      "description": "Always 7.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "permitted_values": [
+      "7"
+     ]
     },
     {
      "id": "AD98-02",
@@ -2108,16 +2118,19 @@
      "positions": "2–3",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
-     "description": "98 Notification of Change.",
+     "requirement": "Mandatory",
+     "description": "98 identifies a Notification of Change addenda.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "permitted_values": [
+      "98"
+     ]
     },
     {
      "id": "AD98-03",
@@ -2131,16 +2144,17 @@
      "positions": "4–6",
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
-     "requirement": "Required",
-     "description": "C01 account, C02 routing, C03 both, C05 transaction code…",
+     "requirement": "Mandatory",
+     "description": "What needs correcting, e.g. C01 (account number), C02 (routing number). Titles are on the Return and NOC codes page.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "example": "C01"
     },
     {
      "id": "AD98-04",
@@ -2154,16 +2168,19 @@
      "positions": "7–21",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
-     "description": "Trace of the original entry.",
+     "requirement": "Mandatory",
+     "description": "The trace number of the entry the change refers to, copied from the original.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check",
+     "dependencies": [
+      "= trace number (80–94) of the original entry"
+     ]
     },
     {
      "id": "AD98-05",
@@ -2175,18 +2192,18 @@
      "end": 27,
      "length": 6,
      "positions": "22–27",
-     "data_type": "Blank",
-     "justification": "Spaces",
-     "requirement": "Reserved (blank)",
-     "description": "Blanks.",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "n/a",
+     "description": "Leave blank.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     },
     {
      "id": "AD98-06",
@@ -2201,15 +2218,15 @@
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
      "requirement": "Required",
-     "description": "RDFI of the original entry.",
+     "description": "First 8 digits of the routing number the original entry was sent to.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     },
     {
      "id": "AD98-07",
@@ -2223,16 +2240,16 @@
      "positions": "36–64",
      "data_type": "Alphanumeric",
      "justification": "Left-justified, space-filled",
-     "requirement": "Required",
-     "description": "The corrected value.",
+     "requirement": "Mandatory",
+     "description": "The correct information (for example the right account number), left-justified. What goes here depends on the change code.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     },
     {
      "id": "AD98-08",
@@ -2244,18 +2261,18 @@
      "end": 79,
      "length": 15,
      "positions": "65–79",
-     "data_type": "Blank",
-     "justification": "Spaces",
-     "requirement": "Reserved (blank)",
-     "description": "Blanks.",
+     "data_type": "Alphanumeric",
+     "justification": "Left-justified, space-filled",
+     "requirement": "n/a",
+     "description": "Leave blank.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     },
     {
      "id": "AD98-09",
@@ -2269,16 +2286,16 @@
      "positions": "80–94",
      "data_type": "Numeric",
      "justification": "Right-justified, zero-filled",
-     "requirement": "Required",
-     "description": "RDFI's trace for the NOC.",
+     "requirement": "Mandatory",
+     "description": "In Nacha's public ISO 20022 mapping guide this field is shown as \"leave blank\" (not carried into the ISO message). Bank file specifications commonly show the return or NOC entry's own trace number here; confirm with your ACH processor.",
      "applies_to": [
-      "COR"
+      "Return and NOC entries"
      ],
-     "authority": "RULES",
+     "authority": "PUB",
      "source_ids": [
-      "S08"
+      "S06"
      ],
-     "verification": "Needs authorized Rules verification"
+     "verification": "Drafted from source 2026-11-29; pending re-check"
     }
    ]
   },

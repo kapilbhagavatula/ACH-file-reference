@@ -56,7 +56,7 @@
   {
    "id": "VR-008",
    "title": "Addenda count limits",
-   "rule": "PPD/CCD/WEB/CIE: max one 05 addenda; TEL: none; CTX: up to 9,999; IAT: 7–12.",
+   "rule": "PPD, CCD and WEB: at most one 05 addenda per entry (CTX supports up to 9,999; TEL allows none).",
    "authority": "PUB",
    "typical_outcome": "Reject batch"
   },
@@ -154,7 +154,7 @@
   {
    "id": "VR-022",
    "title": "Required descriptions",
-   "rule": "PAYROLL / PURCHASE etc. used where required (ODFIs not required to verify; institution may monitor).",
+   "rule": "PAYROLL / PURCHASE and other required descriptions used where required.",
    "authority": "PUB",
    "typical_outcome": "Institution policy"
   },

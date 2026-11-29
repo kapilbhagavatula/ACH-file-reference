@@ -42,13 +42,6 @@
    "when": "ENR automated enrollment batches",
    "authority": "PUB",
    "source": "S05"
-  },
-  {
-   "value": "RETURN FEE / RETRY PYMT",
-   "when": "Return-fee entries / reinitiated entries",
-   "authority": "RULES",
-   "source": "S08",
-   "note": "Not verified in public sources used"
   }
  ]
 }
